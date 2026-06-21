@@ -9,4 +9,4 @@
 - 🗂️ Rejestry Notion i treści gotowe do wklejenia
 
 [Zacznij tutaj](#/README)
-[Repozytorium GitHub](https://github.com/szligor/sosny-dolne)
+[Repozytorium GitHub](https://github.com/Szligor/SosnyDolne)
