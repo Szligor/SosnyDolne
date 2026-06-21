@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <title>Sosny Dolne — Wiki Dzielnicy</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+  <meta name="description" content="Dokumentacja dzielnicy Sosny Dolne na serwerze HodowlaRP.pl">
+  <link rel="icon" type="image/png" href="assets/logo.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Source+Sans+3:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/docsify@4/lib/themes/vue.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/docsify-copy-code@2/dist/docsify-copy-code.css">
+
+  <style>
+    :root{
+      --forest-900:#162414; --forest-800:#1d3119; --forest-700:#2d5a27;
+      --moss-500:#6b9b4f;   --moss-300:#a7c98f;
+      --gold-600:#b8843a;   --gold-500:#d9a646; --gold-300:#ecd29b;
+      --bark-700:#4a3018;   --bark-500:#6b4226;
+      --parchment-50:#f6f2e8; --parchment-100:#eee6d2; --parchment-200:#e3d6b8;
+      --ink-900:#20241c; --ink-600:#454a3d;
+    }
+    *{box-sizing:border-box}
+    body{
+      background:var(--parchment-50);
+      color:var(--ink-900);
+      font-family:'Source Sans 3',sans-serif;
+    }
+    h1,h2,h3,h4{
+      font-family:'Fraunces',serif;
+      color:var(--forest-800);
+      letter-spacing:-0.01em;
+    }
+    .markdown-section h1{
+      font-weight:700; font-size:2.1em;
+      border-bottom:3px solid var(--gold-500);
+      padding-bottom:.3em; margin-bottom:.8em;
+    }
+    .markdown-section h2{
+      font-weight:600; font-size:1.5em; margin-top:2em;
+      display:flex; align-items:center; gap:.5em;
+    }
+    .markdown-section h2::before{
+      content:"⬡"; color:var(--gold-500); font-size:.8em;
+    }
+    .markdown-section h3{ font-weight:600; color:var(--bark-700); font-size:1.15em; }
+    .markdown-section code{
+      font-family:'JetBrains Mono',monospace;
+      background:var(--parchment-200); color:var(--bark-700);
+      border:1px solid #d8c89f; border-radius:4px;
+    }
+    .markdown-section pre{ background:var(--forest-900) !important; border-radius:8px; }
+    .markdown-section pre>code{ color:var(--parchment-100); background:transparent; border:none; }
+    .markdown-section table thead{ background:var(--forest-700); }
+    .markdown-section table thead th{ color:var(--parchment-50); font-family:'Fraunces',serif; font-weight:600; }
+    .markdown-section table tr:nth-child(2n){ background:var(--parchment-100); }
+    .markdown-section table td, .markdown-section table th{ border:1px solid var(--parchment-200); }
+    .markdown-section blockquote{
+      background:var(--parchment-100);
+      border-left:4px solid var(--moss-500);
+      border-radius:0 6px 6px 0; padding:.6em 1em; color:var(--ink-600);
+    }
+    .markdown-section a{ color:var(--forest-700); border-bottom:1px solid var(--gold-300); text-decoration:none; }
+    .markdown-section a:hover{ border-bottom-color:var(--forest-700); }
+
+    /* SIDEBAR — drewniana tablica ogłoszeń */
+    .sidebar{
+      background:var(--forest-900);
+      border-right:none;
+    }
+    .sidebar:before{
+      content:""; position:absolute; top:0; right:0; bottom:0; width:4px;
+      background:linear-gradient(180deg,var(--gold-500),var(--moss-500),var(--gold-500));
+    }
+    .sidebar .app-name-link, .sidebar p{ color:var(--parchment-100); }
+    .sidebar ul li a{ color:var(--moss-300); border-radius:4px; }
+    .sidebar ul li a:hover{ color:var(--parchment-50); background:rgba(217,166,70,.12); }
+    .sidebar ul li.active>a{
+      color:var(--gold-300) !important; font-weight:600;
+      border-left:3px solid var(--gold-500); padding-left:.6em;
+      background:rgba(217,166,70,.08);
+    }
+    .sidebar ul li strong{
+      color:var(--gold-500); text-transform:uppercase; font-size:.78em;
+      letter-spacing:.08em; font-family:'Fraunces',serif;
+    }
+    .sidebar-toggle{ background:var(--forest-900); }
+    .sidebar-toggle span{ background-color:var(--gold-500); }
+
+    /* search plugin */
+    .search input{ background:var(--forest-800) !important; color:var(--parchment-50) !important; border-radius:6px; }
+    .results-panel .search-keyword{ color:var(--gold-500); }
+
+    /* COVERPAGE */
+    .cover.show{
+      background:radial-gradient(ellipse at top, var(--forest-700) 0%, var(--forest-900) 65%) !important;
+    }
+    .cover.show .mask{ background:transparent; }
+    .cover h1{
+      color:var(--parchment-50) !important; font-family:'Fraunces',serif;
+      text-shadow:0 2px 12px rgba(0,0,0,.4);
+    }
+    .cover h1 small{ color:var(--gold-300) !important; }
+    .cover blockquote{ color:var(--moss-300) !important; }
+    .cover ul{ color:var(--parchment-100) !important; }
+    .cover .cover-main img{
+      border-radius:50%; box-shadow:0 8px 40px rgba(0,0,0,.45);
+    }
+    .cover-main > p:last-child a{
+      border:1.5px solid var(--gold-500); color:var(--parchment-50) !important;
+      background:rgba(217,166,70,.1); border-radius:6px; margin:6px;
+    }
+    .cover-main > p:last-child a:last-child{
+      border-color:var(--moss-500); background:rgba(107,155,79,.15);
+    }
+    .cover-main > p:last-child a:hover{ background:var(--gold-500); color:var(--forest-900) !important; }
+
+    /* drobne odznaki używane w treści */
+    .badge{ display:inline-block; font-size:.78em; padding:2px 9px; border-radius:9px; font-weight:600; }
+    .badge-green{ background:#e3efd6; color:#2c4a1f; }
+    .badge-red{ background:#f6e0df; color:#7a2620; }
+    .badge-gold{ background:#f5e6c4; color:#6b4f17; }
+    .badge-blue{ background:#dee9f5; color:#1f4a6b; }
+    .badge-gray{ background:#e7e3d8; color:#5c5747; }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <script>
+    window.$docsify = {
+      name: '🌲 Sosny Dolne',
+      repo: 'https://github.com/TU-WSTAW-USERNAME/sosny-dolne',
+      loadSidebar: true,
+      coverpage: true,
+      onlyCover: false,
+      subMaxLevel: 2,
+      auto2top: true,
+      search: {
+        placeholder: '🔍 Szukaj w wiki...',
+        noData: 'Brak wyników.',
+        depth: 3
+      },
+      copyCode: {
+        buttonText: 'Kopiuj',
+        successText: 'Skopiowano ✓'
+      }
+    }
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/docsify@4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docsify/lib/plugins/search.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docsify-copy-code@2/dist/docsify-copy-code.min.js"></script>
+</body>
+</html>
