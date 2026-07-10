@@ -51,9 +51,11 @@
   .nav-in .brand{font-weight:600;font-size:15px;letter-spacing:-.01em}
   .nav-in .brand i{font-style:normal;color:var(--dim);font-weight:500}
   .nav-in a.cta{
-    font-size:12.5px;font-weight:500;color:#000;background:var(--txt);
+    font-size:12.5px;font-weight:500;color:#fff;background:var(--accent);
     padding:7px 16px;border-radius:100px;text-decoration:none;
+    transition:background .18s;
   }
+  .nav-in a.cta:hover{background:#E64E17}
   .nav-links{display:flex;gap:22px;margin-left:auto;margin-right:22px}
   .nav-links a{font-size:12.5px;color:var(--sub);text-decoration:none;transition:color .18s}
   .nav-links a:hover{color:var(--txt)}
@@ -76,8 +78,11 @@
   }
   h1 .mk{
     background:var(--grad);
+    background-size:220% 100%;
     -webkit-background-clip:text;background-clip:text;color:transparent;
+    animation:gradShift 7s ease-in-out infinite alternate;
   }
+  @keyframes gradShift{0%{background-position:0% 50%}100%{background-position:100% 50%}}
   .hero .sub{
     font-size:clamp(20px,3vw,28px);
     font-weight:600;
@@ -86,6 +91,19 @@
     margin-top:16px;
   }
   .hero .sub b{color:var(--txt);font-weight:600}
+  .price-line{margin-top:20px;font-size:14px;color:var(--sub)}
+  .price-line b{color:var(--txt);font-weight:600}
+  .price-line sup{font-size:70%;color:var(--dim)}
+
+  /* chapter eyebrow (Apple-style feature label) */
+  .chap{
+    display:block;text-align:center;
+    font-size:15px;font-weight:700;letter-spacing:-.01em;
+    background:var(--grad);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    margin-bottom:16px;
+  }
+  .chap.ice{background:linear-gradient(96deg,#B9E7F5,#6FB9D2);-webkit-background-clip:text;background-clip:text}
 
   /* product stage */
   .stage{
@@ -191,18 +209,31 @@
   .tile-art{margin-top:22px}
   .tile-art svg{width:100%;height:auto;display:block}
 
-  /* ---------- numbers ---------- */
-  .numbers{padding:130px 0}
-  .numbers .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;text-align:center}
-  .num .v{
-    font-size:clamp(36px,5.4vw,58px);font-weight:700;letter-spacing:-.04em;line-height:1;
+  /* ---------- stat carousel ---------- */
+  .stats{padding:140px 0}
+  .stats-scroll{
+    display:grid;grid-auto-flow:column;grid-auto-columns:300px;gap:14px;
+    overflow-x:auto;overscroll-behavior-x:contain;
+    scroll-snap-type:x mandatory;
+    padding:8px max(24px,calc((100% - 1056px)/2)) 30px;
+    scrollbar-width:none;
   }
-  .num .v.g{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .num .l{margin-top:10px;font-size:13.5px;color:var(--sub)}
+  .stats-scroll::-webkit-scrollbar{display:none}
+  .stat-card{
+    scroll-snap-align:center;
+    background:var(--tile);border:1px solid rgba(255,255,255,.05);border-radius:26px;
+    padding:30px 28px;min-height:230px;
+    display:flex;flex-direction:column;justify-content:flex-end;gap:10px;
+  }
+  .stat-card .v{font-size:clamp(46px,6vw,66px);font-weight:700;letter-spacing:-.04em;line-height:1}
+  .stat-card .v.g{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .stat-card .v.ice{background:linear-gradient(96deg,#B9E7F5,#6FB9D2);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .stat-card .v sup{font-size:40%;font-weight:600;-webkit-text-fill-color:var(--dim);color:var(--dim);vertical-align:super}
+  .stat-card .l{font-size:14px;color:var(--sub)}
+  @media (max-width:640px){.stats-scroll{grid-auto-columns:76vw}}
 
   /* ---------- versus ---------- */
   .versus{padding:0 0 130px}
-  .versus h2{text-align:center;font-size:clamp(28px,4.6vw,44px);font-weight:700;letter-spacing:-.03em;margin-bottom:46px}
   .vs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
   .vcol{background:var(--tile);border:1px solid rgba(255,255,255,.05);border-radius:26px;padding:28px}
   .vcol.hero-v{border-color:rgba(255,90,31,.45);background:linear-gradient(180deg,rgba(255,90,31,.10),rgba(255,90,31,.02) 40%,var(--tile) 100%)}
@@ -219,14 +250,25 @@
   .sec-title{text-align:center;font-size:clamp(28px,4.6vw,44px);font-weight:700;letter-spacing:-.03em;margin-bottom:14px}
   .sec-lead{text-align:center;color:var(--sub);max-width:640px;margin:0 auto 46px;font-size:16px}
 
-  /* ---------- how it works ---------- */
-  .steps{padding:0 0 130px}
-  .steps .row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-  .step{background:var(--tile);border:1px solid rgba(255,255,255,.05);border-radius:26px;padding:30px 28px}
-  .step .n{font-size:13px;font-weight:700;letter-spacing:.08em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:12px}
-  .step h3{font-size:19px;font-weight:700;letter-spacing:-.02em;margin-bottom:8px}
-  .step p{font-size:14px;color:var(--sub)}
-  .step svg{width:100%;height:auto;margin-bottom:18px;display:block}
+  /* ---------- scroll sequence (how it works) ---------- */
+  .seq-track{height:340vh;position:relative}
+  .seq-sticky{
+    position:sticky;top:0;min-height:100vh;
+    display:flex;flex-direction:column;justify-content:center;gap:36px;
+    padding:90px 0 40px;
+  }
+  .seq-stage{max-width:720px;margin:0 auto;width:100%;padding:0 24px}
+  .seq-stage svg{width:100%;height:auto;display:block}
+  .seq-caps{position:relative;height:130px;max-width:600px;margin:0 auto;width:100%}
+  .seq-cap{
+    position:absolute;inset:0 24px auto;
+    opacity:0;transform:translateY(10px);
+    transition:opacity .45s,transform .45s;
+    font-size:16px;color:var(--sub);text-align:center;
+  }
+  .seq-cap b{color:var(--txt);display:block;margin-bottom:6px;font-size:17px;letter-spacing:-.01em}
+  .seq-cap.on{opacity:1;transform:none}
+  .seq-hint{text-align:center;font-size:12px;color:var(--dim);letter-spacing:.06em;text-transform:uppercase}
 
   /* ---------- engineering ---------- */
   .eng{padding:0 0 130px}
@@ -277,6 +319,41 @@
   .risks li:first-child{border-top:none}
   .risks li b{color:var(--txt);font-weight:600}
 
+  /* ---------- light sections (Apple alternation) ---------- */
+  section.light{background:#F5F5F7;color:#1D1D1F}
+  section.light.calc,section.light.versus{padding:130px 0}
+  .light .sec-title{color:#1D1D1F}
+  .light .sec-lead{color:#6E6E73}
+  .light .calc-in,.light .calc-out{background:#fff;border-color:rgba(0,0,0,.03);box-shadow:0 6px 28px rgba(0,0,0,.06)}
+  .light .calc-in label{color:#6E6E73}
+  .light .calc-in label b{color:#1D1D1F}
+  .light .calc-out .cl{color:#86868B}
+  .light .calc-out .cv{color:#1D1D1F}
+  .light .calc-out .save{border-top-color:rgba(0,0,0,.08)}
+  .light .calc-out .cnote{color:#86868B}
+  .light .vcol{background:#fff;border-color:rgba(0,0,0,.03);box-shadow:0 6px 28px rgba(0,0,0,.06)}
+  .light .vcol .name{color:#1D1D1F}
+  .light .vcol .cat{color:#86868B}
+  .light .vcol li{color:#515154;border-top-color:rgba(0,0,0,.08)}
+  .light .vcol li b{color:#1D1D1F}
+  .light .vcol li .no{color:#E8443A}
+  .light .vcol li .ok{color:#1D9A46}
+  .light .vcol.hero-v{border:1px solid rgba(255,90,31,.35);background:linear-gradient(180deg,#FFF3EC,#FFFFFF 55%)}
+  .vcol .name,.vcol .cat{text-align:center}
+
+  /* ---------- closing band ---------- */
+  .closing{padding:170px 0 160px;text-align:center}
+  .closing h2{font-size:clamp(38px,6.4vw,76px);font-weight:700;letter-spacing:-.045em;line-height:1.04}
+  .closing h2 .g{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .closing p{color:var(--sub);margin:22px auto 36px;max-width:520px;font-size:16px}
+  .closing .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .closing a.pill{text-decoration:none;display:inline-block}
+
+  /* ---------- footnotes ---------- */
+  .footnotes{border-top:1px solid rgba(255,255,255,.07)}
+  .footnotes .fn-in{max-width:1080px;margin:0 auto;padding:34px 24px 6px;font-size:11.5px;color:var(--dim);line-height:1.8}
+  .footnotes .fn-in p{margin-bottom:2px}
+
   footer{border-top:1px solid rgba(255,255,255,.07);padding:30px 0 60px}
   .foot-in{max-width:1080px;margin:0 auto;padding:0 24px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--dim)}
 
@@ -285,7 +362,8 @@
     .t-a,.t-b,.t-c,.t-d,.t-e,.t-f,.t-g{grid-column:span 2}
     .numbers .grid{grid-template-columns:repeat(2,1fr);gap:36px 14px}
     .vs{grid-template-columns:1fr}
-    .steps .row{grid-template-columns:1fr}
+    .seq-track{height:300vh}
+    .seq-caps{height:160px}
     .eng .notes{grid-template-columns:1fr}
     .calc-box{grid-template-columns:1fr}
     .status .grid2{grid-template-columns:1fr}
@@ -305,6 +383,7 @@
       <a href="#dziala">Jak działa</a>
       <a href="#inzynieria">Inżynieria</a>
       <a href="#kalkulator">Kalkulator</a>
+      <a href="#porownanie">Porównanie</a>
       <a href="#faq">FAQ</a>
     </div>
     <a class="cta" href="#demo">Zobacz demo</a>
@@ -317,6 +396,7 @@
     <span class="eyebrow rv">Nowość</span>
     <h1 class="rv d1">Klaro <span class="mk">MK-2</span></h1>
     <p class="sub rv d2">Czysta szyba. <b>Jednym ruchem kciuka.</b></p>
+    <p class="price-line rv d2">Cena docelowa od <b>2 900 zł</b><sup>*</sup> &nbsp;·&nbsp; Koncept K-02, Rew. E</p>
   </div>
 
   <div class="stage rv d3">
@@ -471,52 +551,63 @@
 <!-- ================= STATEMENT ================= -->
 <section class="statement">
   <div class="wrap">
+    <span class="chap rv">Roll-off</span>
     <h2 class="rv">Szyby się nie wyciera.<br><span class="g">Przewija się.</span></h2>
     <p class="rv d1">Mgła lakiernicza osiada na przezroczystej folii napiętej przed wizjerem. Gdy pole widzenia się zamgli, dźwignia pod kciukiem przewija brudny odcinek do szczelnej kasety — w mniej niż sekundę, bez przerywania natrysku, bez dotykania mokrej farby.</p>
   </div>
 </section>
 
-<!-- ================= HOW IT WORKS ================= -->
-<section class="steps" id="dziala">
-  <div class="wrap">
-    <h2 class="sec-title rv">Trzy ruchy. Zero przerw.</h2>
-    <p class="sec-lead rv d1">Folia jest barierą jednorazową — wizjer poliwęglanowy pod nią nigdy nie widzi farby.</p>
-    <div class="row">
-      <div class="step rv">
-        <svg viewBox="0 0 260 110" aria-hidden="true">
-          <rect x="30" y="18" width="200" height="74" rx="14" fill="#0E2E38"/>
-          <rect x="30" y="18" width="200" height="74" rx="14" fill="#8FD3E8" opacity=".08"/>
-          <circle cx="84" cy="44" r="5" fill="#E85D8A" opacity=".7"/><circle cx="128" cy="66" r="7" fill="#F0A24A" opacity=".6"/>
-          <circle cx="168" cy="38" r="4" fill="#E85D8A" opacity=".65"/><circle cx="196" cy="60" r="5.5" fill="#6FB9D2" opacity=".6"/>
-          <circle cx="106" cy="80" r="3.5" fill="#F0A24A" opacity=".55"/><circle cx="150" cy="52" r="4.5" fill="#E85D8A" opacity=".5"/>
-        </svg>
-        <div class="n">KROK 01</div>
-        <h3>Mgła osiada na folii</h3>
-        <p>Overspray ląduje na folii PET napiętej 0,4 mm przed wizjerem. Kurtyna powietrzna odbija część mgły, zanim w ogóle doleci.</p>
+<!-- ================= HOW IT WORKS (scroll sequence) ================= -->
+<section id="dziala">
+  <div class="seq-track" id="sqTrack">
+    <div class="seq-sticky">
+      <div class="narrow">
+        <span class="chap">Jak to działa</span>
+        <h2 class="sec-title" style="margin-bottom:0">Trzy ruchy. Zero przerw.</h2>
       </div>
-      <div class="step rv d1">
-        <svg viewBox="0 0 260 110" aria-hidden="true">
-          <circle cx="130" cy="55" r="34" fill="#FF5A1F" opacity=".14"/>
-          <rect x="119" y="30" width="22" height="50" rx="11" fill="#FF5A1F" transform="rotate(-18 130 34)"/>
-          <path d="M168 34 A 44 44 0 0 1 178 62" stroke="#F5F5F7" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-          <path d="M178 62 l -8 -3 m 8 3 l 1 -9" stroke="#F5F5F7" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <div class="seq-stage">
+        <svg viewBox="0 0 560 170" role="img" aria-label="Animowana sekwencja przewijania folii">
+          <defs>
+            <clipPath id="sqClip"><rect x="70" y="30" width="420" height="96" rx="16"/></clipPath>
+          </defs>
+          <rect x="70" y="30" width="420" height="96" rx="16" fill="#0E2E38"/>
+          <g clip-path="url(#sqClip)">
+            <g id="sqFilm">
+              <rect x="70" y="30" width="420" height="96" fill="#8FD3E8" opacity=".08"/>
+              <rect x="-370" y="30" width="420" height="96" fill="#8FD3E8" opacity=".08"/>
+              <line x1="70" y1="30" x2="70" y2="126" stroke="#8FD3E8" stroke-width="1.5" stroke-dasharray="4 7" opacity=".5"/>
+              <g id="sqPaint">
+                <circle cx="105" cy="58" r="5" fill="#E85D8A" data-o=".7" opacity="0"/>
+                <circle cx="205" cy="96" r="7" fill="#F0A24A" data-o=".6" opacity="0"/>
+                <circle cx="298" cy="52" r="4" fill="#E85D8A" data-o=".65" opacity="0"/>
+                <circle cx="151" cy="74" r="3.5" fill="#6FB9D2" data-o=".6" opacity="0"/>
+                <circle cx="372" cy="88" r="6" fill="#E85D8A" data-o=".7" opacity="0"/>
+                <circle cx="255" cy="66" r="5" fill="#F0A24A" data-o=".55" opacity="0"/>
+                <circle cx="430" cy="56" r="4.5" fill="#6FB9D2" data-o=".6" opacity="0"/>
+                <circle cx="122" cy="104" r="6.5" fill="#F0A24A" data-o=".5" opacity="0"/>
+                <circle cx="337" cy="108" r="4" fill="#E85D8A" data-o=".6" opacity="0"/>
+                <circle cx="452" cy="94" r="5.5" fill="#E85D8A" data-o=".65" opacity="0"/>
+                <circle cx="188" cy="46" r="4" fill="#6FB9D2" data-o=".55" opacity="0"/>
+                <circle cx="283" cy="92" r="7.5" fill="#E85D8A" data-o=".6" opacity="0"/>
+                <circle cx="405" cy="70" r="3.5" fill="#F0A24A" data-o=".6" opacity="0"/>
+                <circle cx="235" cy="112" r="4.5" fill="#E85D8A" data-o=".55" opacity="0"/>
+                <circle cx="352" cy="44" r="5" fill="#F0A24A" data-o=".6" opacity="0"/>
+                <circle cx="86" cy="86" r="4" fill="#6FB9D2" data-o=".55" opacity="0"/>
+              </g>
+            </g>
+            <path d="M104 34 L154 34 L114 126 L78 126 Z" fill="#FFFFFF" opacity=".07"/>
+          </g>
+          <circle cx="36" cy="78" r="24" fill="#17181B" stroke="#3A3D43" stroke-width="1.5"/><circle cx="36" cy="78" r="16" fill="#79B9CC"/><circle cx="36" cy="78" r="3.5" fill="#0A0B0C"/>
+          <circle cx="524" cy="78" r="24" fill="#17181B" stroke="#3A3D43" stroke-width="1.5"/><circle cx="524" cy="78" r="9" fill="#4A4E55"/><circle cx="524" cy="78" r="3.5" fill="#0A0B0C"/>
+          <g id="sqLever"><rect x="500" y="118" width="16" height="40" rx="8" fill="#FF5A1F"/></g>
         </svg>
-        <div class="n">KROK 02</div>
-        <h3>Ruch kciuka</h3>
-        <p>Dźwignia zapadkowa napędza rolkę dozującą o stałej średnicy — każde pociągnięcie to dokładnie 85 mm świeżej folii, niezależnie od zapełnienia kasety.</p>
       </div>
-      <div class="step rv d2">
-        <svg viewBox="0 0 260 110" aria-hidden="true">
-          <circle cx="110" cy="55" r="34" fill="#17181B" stroke="#3A3D43" stroke-width="1.5"/>
-          <circle cx="110" cy="55" r="22" fill="#E85D8A" opacity=".55"/>
-          <circle cx="110" cy="55" r="22" fill="none" stroke="#F0A24A" stroke-width="3" opacity=".5" stroke-dasharray="10 14"/>
-          <circle cx="110" cy="55" r="5" fill="#0A0B0C"/>
-          <path d="M168 55 l 14 14 l 26 -30" stroke="#30D158" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <div class="n">KROK 03</div>
-        <h3>Farba znika w kasecie</h3>
-        <p>Mokry odcinek nawija się farbą do środka, a silikonowa warga zbiera nadmiar na wejściu. Pełną kasetę wyrzucasz jak zużyte zrywki — bez dotykania lakieru.</p>
+      <div class="seq-caps">
+        <p class="seq-cap on"><b>01 — Mgła osiada na folii.</b> Overspray ląduje na PET napiętym 0,4 mm przed wizjerem. Kurtyna powietrzna odbija część mgły, zanim w ogóle doleci.</p>
+        <p class="seq-cap"><b>02 — Ruch kciuka.</b> Dźwignia zapadkowa napędza rolkę dozującą o stałej średnicy — każde pociągnięcie to dokładnie 85 mm świeżej folii.</p>
+        <p class="seq-cap"><b>03 — Farba znika w kasecie.</b> Mokry odcinek nawija się farbą do środka, a silikonowa warga zbiera nadmiar. Wizjer pod spodem nigdy nie widział lakieru.</p>
       </div>
+      <div class="seq-hint">Przewijaj dalej</div>
     </div>
   </div>
 </section>
@@ -588,6 +679,7 @@
 <!-- ================= ENGINEERING ================= -->
 <section class="eng" id="inzynieria">
   <div class="wrap">
+    <span class="chap ice rv">Inżynieria</span>
     <h2 class="sec-title rv">Pod maską maski.</h2>
     <p class="sec-lead rv d1">Układ prowadzenia folii — widok z góry. Napęd odmierza folię na rolce o stałej średnicy, nie na szpuli, więc skok jest zawsze taki sam.</p>
     <div class="board rv d2">
@@ -664,21 +756,26 @@
   </div>
 </section>
 
-<!-- ================= NUMBERS ================= -->
-<section class="numbers">
-  <div class="wrap">
-    <div class="grid">
-      <div class="num rv"><div class="v g">40</div><div class="l">przewinięć na kasecie</div></div>
-      <div class="num rv d1"><div class="v">&lt; 1 s</div><div class="l">powrót czystego pola widzenia</div></div>
-      <div class="num rv d2"><div class="v g">220°</div><div class="l">pole widzenia w poziomie</div></div>
-      <div class="num rv d3"><div class="v">720 g</div><div class="l">część nagłowna</div></div>
-    </div>
+<!-- ================= STATS ================= -->
+<section class="stats">
+  <div class="narrow">
+    <h2 class="sec-title rv">Liczby, które robią robotę.</h2>
+  </div>
+  <div class="stats-scroll rv d1" tabindex="0" aria-label="Karuzela parametrów — przewiń w bok">
+    <div class="stat-card"><div class="v g">40<sup>1</sup></div><div class="l">przewinięć na jednej kasecie</div></div>
+    <div class="stat-card"><div class="v">&lt; 1 s</div><div class="l">powrót czystego pola widzenia</div></div>
+    <div class="stat-card"><div class="v g">0,9 zł<sup>1</sup></div><div class="l">koszt jednego czyszczenia</div></div>
+    <div class="stat-card"><div class="v ice">220°</div><div class="l">pole widzenia w poziomie</div></div>
+    <div class="stat-card"><div class="v">720 g</div><div class="l">część nagłowna — mniej niż kask MX</div></div>
+    <div class="stat-card"><div class="v ice">8–12 h<sup>2</sup></div><div class="l">pracy na baterii w trybie PAPR</div></div>
+    <div class="stat-card"><div class="v">&lt; 65 dB<sup>3</sup></div><div class="l">nadmuch przy pełnym przepływie</div></div>
   </div>
 </section>
 
 <!-- ================= CALCULATOR ================= -->
-<section class="calc" id="kalkulator">
+<section class="calc light" id="kalkulator">
   <div class="wrap">
+    <span class="chap rv">Eksploatacja</span>
     <h2 class="sec-title rv">Policz, ile oszczędzasz.</h2>
     <p class="sec-lead rv d1">Każde czyszczenie pola widzenia to dziś zrywka albo przerwa na wycieranie. Ustaw swoje tempo pracy.</p>
     <div class="calc-box rv d2">
@@ -701,9 +798,10 @@
 </section>
 
 <!-- ================= VERSUS ================= -->
-<section class="versus">
+<section class="versus light" id="porownanie">
   <div class="wrap">
-    <h2 class="rv">Porównaj sam.</h2>
+    <h2 class="sec-title rv">Który system jest dla ciebie?</h2>
+    <p class="sec-lead rv d1">Trzy podejścia do tego samego problemu — mgły na wizjerze.<sup style="font-size:60%">4</sup></p>
     <div class="vs">
       <div class="vcol rv">
         <div class="name">SATA air vision 5000</div>
@@ -736,7 +834,6 @@
         </ul>
       </div>
     </div>
-    <p class="fine rv">Dane konkurencji wg publicznych kart katalogowych i cenników PL 2025/26. Parametry Klaro MK-2 to założenia projektowe konceptu.</p>
   </div>
 </section>
 
@@ -793,6 +890,29 @@
     </div>
   </div>
 </section>
+
+<!-- ================= CLOSING ================= -->
+<section class="closing">
+  <div class="narrow">
+    <h2 class="rv">Przewiń.<br><span class="g">I lakieruj dalej.</span></h2>
+    <p class="rv d1">Klaro MK-2 — pierwsza maska lakiernicza, w której czyszczenie pola widzenia nie jest przerwą w pracy.</p>
+    <div class="row rv d2">
+      <a class="pill primary" href="#demo">Zobacz demo</a>
+      <a class="pill" href="docs/KONCEPT.md">Przeczytaj pełny koncept</a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTNOTES ================= -->
+<div class="footnotes">
+  <div class="fn-in">
+    <p>* Cena docelowa konceptu (2 900–3 400 zł). Nie stanowi oferty handlowej.</p>
+    <p>1. Kaseta 3,5 m = 40 przewinięć po 85 mm. Koszt 0,9 zł za czyszczenie przy zakładanej cenie kasety 36 zł — do potwierdzenia w produkcji seryjnej.</p>
+    <p>2. Czas pracy zależny od przepływu, filtra i temperatury; założenie projektowe dla ogniwa Li-Ion 21700 przy 170 Nl/min.</p>
+    <p>3. Poziom dźwięku na uchu przy przepływie 170 Nl/min — założenie projektowe, weryfikacja w fazie P2.</p>
+    <p>4. Dane konkurencji wg publicznych kart katalogowych i cenników PL 2025/26. Wszystkie parametry Klaro MK-2 to założenia projektowe konceptu.</p>
+  </div>
+</div>
 
 <footer>
   <div class="foot-in">
@@ -945,6 +1065,43 @@
   inClean.addEventListener('input',recalc);
   inDays.addEventListener('input',recalc);
   recalc();
+
+  /* scroll-driven sequence (how it works) */
+  const sqTrack=document.getElementById('sqTrack');
+  const sqFilm=document.getElementById('sqFilm'), sqLever=document.getElementById('sqLever');
+  const sqDots=[...document.querySelectorAll('#sqPaint circle')];
+  const sqCaps=[...document.querySelectorAll('.seq-cap')];
+  const clamp01=v=>Math.min(1,Math.max(0,v));
+  function seqFrame(){
+    const total=sqTrack.offsetHeight-window.innerHeight;
+    if(total<=0)return;
+    const p=clamp01(-sqTrack.getBoundingClientRect().top/total);
+    const p1=clamp01(p/.4);
+    const p2=clamp01((p-.48)/.26);
+    sqDots.forEach((c,i)=>{c.setAttribute('opacity',(i+1)/sqDots.length<=p1?c.dataset.o:0);});
+    sqFilm.setAttribute('transform','translate('+(p2*440).toFixed(1)+' 0)');
+    sqLever.setAttribute('transform','rotate('+(-26*Math.sin(clamp01(p2*1.6)*Math.PI)).toFixed(1)+' 508 122)');
+    const idx=p<.45?0:(p<.8?1:2);
+    sqCaps.forEach((el,i)=>el.classList.toggle('on',i===idx));
+  }
+
+  /* subtle hero shrink on scroll */
+  const heroStage=document.querySelector('.stage');
+  let ticking=false;
+  function onScroll(){
+    if(ticking)return;
+    ticking=true;
+    requestAnimationFrame(()=>{
+      ticking=false;
+      seqFrame();
+      if(!reduced&&heroStage){
+        heroStage.style.transform='scale('+Math.max(.94,1-window.scrollY/12000).toFixed(4)+')';
+      }
+    });
+  }
+  window.addEventListener('scroll',onScroll,{passive:true});
+  window.addEventListener('resize',onScroll,{passive:true});
+  seqFrame();
 })();
 </script>
 </body>
