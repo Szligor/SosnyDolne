@@ -9,4 +9,6 @@
 - 🗂️ Rejestry Notion i treści gotowe do wklejenia
 
 [Zacznij tutaj](#/README)
+[Mapa miasta](mapa-miasta/index.html ':ignore')
+[Mapa działek](mapa/index.html ':ignore')
 [Repozytorium GitHub](https://github.com/Szligor/SosnyDolne)

@@ -1,5 +1,12 @@
 - [🏠 Strona główna](/)
 
+- **🌍 Serwer**
+  - [🌍 O serwerze HodowlaRP](docs/00-o-hodowlarp.md)
+  - [🗺️ Interaktywna mapa miasta](mapa-miasta/index.html ':ignore')
+
+- **🗺️ Dzielnica**
+  - [🗺️ Interaktywna mapa działek](mapa/index.html ':ignore')
+
 - **🧭 Struktura serwera**
   - [📂 Kategorie i kanały](docs/01-struktura-serwera.md)
   - [🎭 Role i uprawnienia](docs/02-role-i-uprawnienia.md)

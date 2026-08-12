@@ -37,7 +37,7 @@
 | Lokalizacja | Tekst | Opis położenia na mapie |
 | Typ zabudowy | Select | 🏠 Mieszkalna · 🏪 Handlowa · 🏭 Przemysłowa · 🌳 Zielona · 🏛️ Publiczna |
 | Powierzchnia | Liczba | W blokach Minecraft |
-| Cena zakupu | Liczba | W walucie serwera |
+| Cena zakupu | Liczba | W walucie serwera ($) |
 | Data zakupu | Data | Kiedy kupiona |
 | Notatki | Tekst | Dodatkowe uwagi władz |
 

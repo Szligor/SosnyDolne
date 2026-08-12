@@ -20,7 +20,8 @@ i aktywną społeczność, która razem buduje coś wyjątkowego.
 🏛️ **Prezydent dzielnicy:** @wydereczka<3
 🪑 **Przedstawiciel:** *(wybory wkrótce)*
 🌐 **Serwer Minecraft:** hodowlarp.pl
-🔗 **Główny Discord HodowlaRP:** discord.gg/aHfg6GNy
+🌲 **Discord dzielnicy:** discord.gg/6fmHEnRgTW
+🔗 **Główny Discord HodowlaRP:** discord.gg/AcQf5sy3Ek
 ```
 
 ## #witaj-w-dzielnicy — Wiadomość 2: Zasady

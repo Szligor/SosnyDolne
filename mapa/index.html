@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sosny Dolne — Interaktywna mapa dzielnicy</title>
+<link rel="icon" type="image/png" href="../assets/logo.png">
+<link rel="stylesheet" href="../styles.css?v=3">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: var(--font-body); color: var(--text-body);
+    background: var(--surface-page); overflow: hidden;
+  }
+  #app { display: flex; height: 100vh; }
+
+  /* ---------------- SIDEBAR ---------------- */
+  .side {
+    width: 19rem; flex-shrink: 0; align-self: stretch;
+    background: var(--forest-900); color: var(--text-onforest);
+    display: flex; flex-direction: column;
+    border-right: 4px solid transparent;
+    background-image: linear-gradient(var(--forest-900),var(--forest-900)),
+                      linear-gradient(180deg,var(--gold-500),var(--moss-500),var(--gold-500));
+    background-origin: border-box; background-clip: padding-box, border-box;
+  }
+  .side-scroll { overflow-y: auto; padding: 20px 16px 24px; flex: 1; }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 0 2px 4px; }
+  .brand img { width: 40px; height: 40px; object-fit: contain; }
+  .brand b { font-family: var(--font-pixel); font-weight: 700; font-size: 18px; color: var(--parchment-50); letter-spacing: .01em; }
+  .brand small { display: block; font-family: var(--font-pixel); font-size: 11px;
+    color: var(--moss-300); letter-spacing: .04em; margin-top: 2px; }
+
+  .eyebrow {
+    font-family: var(--font-pixel); font-weight: 600; font-size: 12px;
+    text-transform: uppercase; letter-spacing: .06em; color: var(--gold-500);
+    margin: 22px 4px 9px;
+  }
+
+  .search { position: relative; margin-top: 18px; }
+  .search input {
+    width: 100%; padding: 9px 12px 9px 34px; border-radius: var(--radius-sm);
+    border: 1px solid var(--forest-700); background: rgba(0,0,0,.22);
+    color: var(--parchment-50); font-family: var(--font-mono); font-size: 14px; outline: none;
+  }
+  .search input::placeholder { color: var(--moss-300); font-family: var(--font-body); }
+  .search input:focus { border-color: var(--gold-500); background: rgba(0,0,0,.34); }
+  .search .ico { position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+    color: var(--moss-300); font-size: 14px; pointer-events: none; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 7px; cursor: pointer;
+    padding: 6px 11px; border-radius: var(--radius-pill); font-size: 13px;
+    font-weight: 600; border: 1px solid var(--forest-700); background: rgba(0,0,0,.18);
+    color: var(--moss-300); transition: all var(--duration-fast) var(--ease-standard);
+    user-select: none;
+  }
+  .chip:hover { border-color: var(--gold-600); color: var(--gold-300); }
+  .chip .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .chip.on { background: rgba(63,193,104,.14); border-color: var(--gold-500); color: var(--parchment-50); }
+  .chip .ct { font-family: var(--font-mono); font-weight: 500; opacity: .7; font-size: 12px; }
+
+  .legend { display: flex; flex-direction: column; gap: 9px; }
+  .leg-row { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--parchment-100); }
+  .leg-row .sw { width: 15px; height: 15px; border-radius: 3px; flex-shrink: 0; border: 1.5px solid rgba(255,255,255,.25); }
+
+  .toggle-row { display: flex; align-items: center; justify-content: space-between;
+    font-size: 13.5px; color: var(--parchment-100); cursor: pointer; padding: 4px 0; }
+  .switch { width: 38px; height: 21px; border-radius: 999px; background: var(--forest-700);
+    position: relative; transition: background var(--duration-base) var(--ease-standard); flex-shrink: 0; }
+  .switch::after { content:''; position:absolute; top:2px; left:2px; width:17px; height:17px;
+    border-radius:50%; background: var(--parchment-50); transition: transform var(--duration-base) var(--ease-standard); }
+  .switch.on { background: var(--gold-600); }
+  .switch.on::after { transform: translateX(17px); }
+
+  .statgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .stat { background: rgba(0,0,0,.2); border: 1px solid var(--forest-700); border-radius: var(--radius-sm);
+    padding: 10px 12px; }
+  .stat .n { font-family: var(--font-display); font-weight: 700; font-size: 22px; line-height: 1; color: var(--parchment-50); }
+  .stat .l { font-size: 11.5px; color: var(--moss-300); margin-top: 4px; }
+
+  .side-foot { padding: 14px 18px; border-top: 1px solid var(--forest-800);
+    font-size: 12px; color: var(--moss-300); display: flex; align-items: center; gap: 8px; }
+  .side-foot a { color: var(--gold-300); text-decoration: none; }
+  .side-foot a:hover { text-decoration: underline; }
+
+  /* ---------------- MAP STAGE ---------------- */
+  .stage { flex: 1; position: relative; min-width: 0; overflow: hidden;
+    background:
+      radial-gradient(120% 90% at 30% 20%, #1a1d24 0%, #101217 55%, #0a0b0e 100%);
+  }
+  .stage::before { /* subtle water shimmer texture */
+    content:''; position:absolute; inset:0;
+    background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.018) 0 2px, transparent 2px 8px);
+    pointer-events:none;
+  }
+  .viewport { position: absolute; inset: 0; cursor: grab; }
+  .viewport.drag { cursor: grabbing; }
+  .content { position: absolute; top: 0; left: 0; transform-origin: 0 0; will-change: transform; }
+  .content.anim { transition: transform .4s var(--ease-out); }
+  .content > img { display: block; image-rendering: pixelated; filter: drop-shadow(0 10px 30px rgba(0,0,0,.5)); }
+
+  .plot {
+    position: absolute; border-radius: 3px; cursor: pointer;
+    border: 2px solid var(--pc); background: color-mix(in srgb, var(--pc) 26%, transparent);
+    display: flex; align-items: center; justify-content: center;
+    transition: background var(--duration-fast) linear, opacity var(--duration-base) linear, box-shadow var(--duration-fast) linear;
+  }
+  .plot span { font-family: var(--font-mono); font-weight: 600; font-size: 13px; color: #fff;
+    text-shadow: 0 1px 2px rgba(0,0,0,.85); pointer-events: none; }
+  .plot:hover { background: color-mix(in srgb, var(--pc) 52%, transparent);
+    box-shadow: 0 0 0 2px #fff inset, 0 4px 14px rgba(0,0,0,.4); z-index: 5; }
+  .plot.sel { background: color-mix(in srgb, var(--pc) 58%, transparent);
+    box-shadow: 0 0 0 3px var(--gold-500) inset, 0 0 0 2px rgba(0,0,0,.3); z-index: 6; }
+  .plot.dim { opacity: .1; pointer-events: none; }
+  .plot.hit { animation: pulse 1.1s var(--ease-standard) 2; }
+  @keyframes pulse { 0%,100%{ box-shadow:0 0 0 3px var(--gold-500) inset; } 50%{ box-shadow:0 0 0 6px var(--gold-300) inset, 0 0 22px var(--gold-500); } }
+
+  .marker { position: absolute; transform: translate(-50%, -100%); cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; z-index: 4;
+    transition: opacity var(--duration-base) linear; }
+  .marker .pin { width: 30px; height: 30px; border-radius: 50% 50% 50% 2px;
+    transform: rotate(45deg); background: var(--forest-900); border: 2px solid var(--gold-500);
+    box-shadow: 0 3px 10px rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center; }
+  .marker .pin em { transform: rotate(-45deg); font-style: normal; font-size: 14px; line-height: 1; }
+  .marker .cap { margin-top: 5px; font-family: var(--font-body); font-weight: 600; font-size: 11px;
+    color: var(--parchment-50); background: rgba(22,36,20,.82); padding: 2px 7px; border-radius: 999px;
+    white-space: nowrap; box-shadow: 0 1px 4px rgba(0,0,0,.4); }
+  .marker:hover .pin { background: var(--gold-600); }
+  .marker.hidden { opacity: 0; pointer-events: none; }
+
+  /* tooltip */
+  .tip { position: fixed; z-index: 40; pointer-events: none; transform: translate(-50%, calc(-100% - 12px));
+    background: var(--forest-900); color: var(--parchment-50); border: 1px solid var(--gold-600);
+    border-radius: var(--radius-sm); padding: 7px 11px; box-shadow: var(--shadow-md);
+    opacity: 0; transition: opacity var(--duration-fast) linear; min-width: 120px; }
+  .tip.show { opacity: 1; }
+  .tip b { font-family: var(--font-mono); font-size: 13px; }
+  .tip .ts { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; margin-top: 3px; }
+  .tip .ts .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .tip .to { font-size: 12px; color: var(--moss-300); margin-top: 2px; }
+
+  /* zoom controls */
+  .zoom { position: absolute; right: 18px; bottom: 18px; display: flex; flex-direction: column;
+    gap: 1px; border-radius: var(--radius-sm); overflow: hidden; box-shadow: var(--shadow-md); }
+  .zoom button { width: 42px; height: 42px; border: none; cursor: pointer; background: var(--surface-card);
+    color: var(--text-onforest); font-size: 20px; font-family: var(--font-display); display: flex;
+    align-items: center; justify-content: center; transition: background var(--duration-fast) linear; }
+  .zoom button:hover { background: var(--surface-raised); color: var(--gold-500); }
+  .zoom button:active { transform: translateY(1px); }
+  .zoom button.r { font-size: 15px; }
+
+  .hint { position: absolute; left: 18px; bottom: 18px; font-size: 12px; color: var(--parchment-100);
+    background: rgba(22,36,20,.6); padding: 7px 12px; border-radius: var(--radius-sm);
+    backdrop-filter: blur(2px); font-family: var(--font-body); }
+  .hint kbd { font-family: var(--font-mono); background: rgba(255,255,255,.14); padding: 1px 5px;
+    border-radius: 3px; font-size: 11px; }
+
+  /* ---------------- DETAIL PANEL ---------------- */
+  .panel { position: absolute; top: 0; right: 0; height: 100%; width: 360px; max-width: 88vw;
+    background: var(--surface-card); box-shadow: -14px 0 40px rgba(22,36,20,.22);
+    transform: translateX(100%);
+    transition: transform var(--duration-slow) var(--ease-out);
+    display: flex; flex-direction: column; z-index: 30; }
+  .panel.open { transform: translateX(0); }
+  .panel-head { padding: 22px 24px 18px; position: relative;
+    background: radial-gradient(120% 140% at 0% 0%, var(--forest-700), var(--forest-900)); color: var(--parchment-50); }
+  .panel-head .close { position: absolute; top: 14px; right: 14px; width: 32px; height: 32px;
+    border: none; background: rgba(255,255,255,.12); color: var(--parchment-50); border-radius: var(--radius-sm);
+    cursor: pointer; font-size: 18px; line-height: 1; }
+  .panel-head .close:hover { background: rgba(255,255,255,.22); }
+  .panel-head .num { font-family: var(--font-mono); font-size: 13px; color: var(--gold-300); letter-spacing: .04em; }
+  .panel-head h2 { font-family: var(--font-display); font-weight: 700; font-size: 28px; margin: 4px 0 12px;
+    letter-spacing: var(--tracking-snug); }
+  .panel-status { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600;
+    padding: 5px 12px; border-radius: var(--radius-pill); background: rgba(255,255,255,.14); }
+  .panel-status .dot { width: 9px; height: 9px; border-radius: 50%; }
+
+  .panel-body { padding: 8px 24px 24px; overflow-y: auto; flex: 1; }
+  .panel-h { display: flex; align-items: center; gap: 8px; font-family: var(--font-display); font-weight: 600;
+    font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--gold-300);
+    margin: 22px 0 12px; }
+  .panel-h::before { content:''; width: 13px; height: 14px; background: var(--gold-500);
+    clip-path: var(--clip-hex); flex-shrink: 0; }
+  .kv { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0;
+    border-bottom: 1px dashed var(--border-default); font-size: 14px; }
+  .kv:last-child { border-bottom: none; }
+  .kv .k { color: var(--text-muted); }
+  .kv .v { font-weight: 600; color: var(--ink-900); text-align: right; }
+  .kv .v.mono { font-family: var(--font-mono); font-weight: 500; }
+  .owner { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: var(--radius-md);
+    background: var(--surface-sunken); border: 1px solid var(--border-default); }
+  .owner .av { width: 44px; height: 44px; border-radius: var(--radius-sm); flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-family: var(--font-display);
+    font-weight: 700; font-size: 20px; color: var(--parchment-50);
+    image-rendering: pixelated; }
+  .owner .nm { font-weight: 700; font-size: 16px; color: var(--ink-900); }
+  .owner .rl { font-size: 12.5px; color: var(--text-muted); margin-top: 1px; }
+  .pnote { font-size: 13.5px; line-height: 1.55; color: var(--text-muted); margin: 14px 0 0;
+    padding: 12px 14px; border-left: 3px solid var(--gold-500); background: var(--gold-bg);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0; color: var(--gold-fg); }
+  .pbtn { display: block; width: 100%; margin-top: 18px; padding: 12px; border: none; cursor: pointer;
+    border-radius: var(--radius-sm); font-family: var(--font-body); font-weight: 600; font-size: 15px;
+    background: var(--forest-700); color: var(--parchment-50); transition: background var(--duration-fast) linear; }
+  .pbtn:hover { background: var(--forest-600); }
+  .pbtn:active { transform: translateY(1px); }
+  .pbtn.gold { background: var(--gold-500); color: var(--forest-900); }
+  .pbtn.gold:hover { background: var(--gold-600); }
+
+  .tool-btn { display: flex; align-items: center; gap: 9px; width: 100%; padding: 10px 12px;
+    border-radius: var(--radius-sm); border: 1px solid var(--forest-700); background: rgba(0,0,0,.18);
+    color: var(--parchment-100); font-family: var(--font-body); font-weight: 600; font-size: 14px; cursor: pointer;
+    transition: all var(--duration-fast) var(--ease-standard); }
+  .tool-btn:hover { border-color: var(--gold-600); color: var(--gold-300); }
+  .tool-btn.on { background: var(--gold-600); border-color: var(--gold-500); color: var(--forest-900); }
+  .tool-btn .ti { font-size: 15px; }
+  .tool-btn + .tool-btn { margin-top: 8px; }
+  .tool-btn.del:hover { border-color: var(--red-line); color: #e0938c; }
+  .tool-btn:disabled { opacity: .45; cursor: default; pointer-events: none; }
+  .tool-hint { font-size: 11.5px; color: var(--moss-300); margin-top: 8px; line-height: 1.45; }
+
+  .viewport.draw { cursor: crosshair; }
+  .draw-temp { position: absolute; border: 2px dashed var(--gold-500); background: rgba(63,193,104,.22);
+    border-radius: 3px; pointer-events: none; }
+  .plot.custom::after { content: '✎'; position: absolute; top: -3px; right: 2px; font-size: 10px;
+    color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.9); pointer-events: none; }
+
+  /* ---------------- MODAL (create / edit plot) ---------------- */
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(22,36,20,.55); display: none;
+    align-items: center; justify-content: center; z-index: 60; }
+  .modal-backdrop.open { display: flex; }
+  .modal { width: 384px; max-width: 92vw; background: var(--surface-card); border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg); overflow: hidden; }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px;
+    background: radial-gradient(120% 140% at 0% 0%, var(--forest-700), var(--forest-900)); color: var(--parchment-50); }
+  .modal-head h3 { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 21px; letter-spacing: var(--tracking-snug); }
+  .modal-head .close { width: 30px; height: 30px; border: none; background: rgba(255,255,255,.12);
+    color: var(--parchment-50); border-radius: var(--radius-sm); cursor: pointer; font-size: 18px; line-height: 1; }
+  .modal-head .close:hover { background: rgba(255,255,255,.22); }
+  .modal-body { padding: 18px 20px 6px; display: flex; flex-direction: column; gap: 14px; }
+  .fld { display: flex; flex-direction: column; gap: 6px; }
+  .fld > span { font-size: 13px; font-weight: 600; color: var(--text-muted); }
+  .fld input { padding: 9px 11px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+    font-family: var(--font-body); font-size: 15px; color: var(--ink-900); background: var(--surface-sunken); outline: none; }
+  .fld input:focus { border-color: var(--gold-500); }
+  .mstatus { display: flex; gap: 8px; }
+  .mstatus button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 9px 4px; border: 1.5px solid var(--border-strong); background: var(--surface-sunken);
+    border-radius: var(--radius-sm); cursor: pointer; font-family: var(--font-body); font-size: 13px;
+    font-weight: 600; color: var(--text-muted); }
+  .mstatus button .dot { width: 9px; height: 9px; border-radius: 50%; }
+  .mstatus button[data-v=wolna] .dot { background: #6b9b4f; }
+  .mstatus button[data-v=zajeta] .dot { background: #c0473e; }
+  .mstatus button[data-v=zarezerwowana] .dot { background: #3f78a8; }
+  .mstatus button.on { border-color: var(--gold-500); background: var(--gold-bg); color: var(--ink-900); }
+  .ferr { color: #7a2620; font-size: 13px; font-weight: 600; min-height: 18px; }
+  .modal-foot { display: flex; gap: 10px; padding: 6px 20px 18px; }
+  .modal-foot .pbtn { margin-top: 0; }
+  .pbtn.ghost { background: transparent; border: 1.5px solid var(--border-strong); color: var(--text-body); }
+  .pbtn.ghost:hover { background: var(--surface-raised); }
+  .pbtn.danger { background: var(--red-line); color: #fff; }
+  .pbtn.danger:hover { background: #a83a32; }
+
+  .mobile-note { display: none; }
+  .menu-btn { display: none; position: absolute; top: 14px; left: 14px; z-index: 55;
+    width: 42px; height: 42px; border: none; border-radius: var(--radius-sm); cursor: pointer;
+    background: var(--forest-900); color: var(--parchment-50); font-size: 20px;
+    box-shadow: var(--shadow-md); align-items: center; justify-content: center; }
+  /* ---- custom markers (znaczniki) ---- */
+  .cmarker { position: absolute; transform: translate(-50%, -100%); cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; z-index: 7; }
+  .cmarker .pin { width: 30px; height: 30px; border-radius: 50% 50% 50% 2px; transform: rotate(45deg);
+    background: var(--forest-900); border: 2.5px solid var(--pc, #e0392b); box-shadow: 0 3px 10px rgba(0,0,0,.55);
+    display: flex; align-items: center; justify-content: center; transition: transform var(--duration-fast) var(--ease-standard); }
+  .cmarker .pin em { transform: rotate(-45deg); font-style: normal; font-size: 15px; line-height: 1; }
+  .cmarker .cap { margin-top: 5px; font-family: var(--font-body); font-weight: 600; font-size: 11px;
+    color: var(--parchment-50); background: rgba(10,11,14,.85); padding: 2px 8px; border-radius: 999px;
+    white-space: nowrap; box-shadow: 0 1px 4px rgba(0,0,0,.5); border: 1px solid var(--forest-700); }
+  .cmarker:hover .pin { transform: rotate(45deg) scale(1.08); }
+  .cmarker.sel .pin { box-shadow: 0 0 0 3px var(--gold-500), 0 3px 10px rgba(0,0,0,.55); }
+  .viewport.mkadd { cursor: crosshair; }
+  .fld input.emoji { width: 78px; text-align: center; font-size: 18px; }
+
+  @media (max-width: 720px) {
+    .side { position: absolute; z-index: 50; height: 100%; transform: translateX(-100%); transition: transform .3s; }
+    .side.open { transform: translateX(0); }
+    .menu-btn { display: flex; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <aside class="side">
+    <div class="side-scroll">
+      <div class="brand">
+        <img src="../assets/logo.png" alt="Sosny Dolne">
+        <div>
+          <b>🌲 Sosny Dolne</b>
+          <small>rejestr działek</small>
+        </div>
+      </div>
+
+      <div class="search">
+        <span class="ico">🔍</span>
+        <input id="search" inputmode="numeric" placeholder="Szukaj działki po numerze…" autocomplete="off">
+      </div>
+
+      <div class="eyebrow">Edycja mapy</div>
+      <button class="tool-btn" id="drawBtn">
+        <span class="ti">✏️</span><span class="lbl">Narysuj działkę</span>
+      </button>
+      <button class="tool-btn del" id="clearBtn" disabled>
+        <span class="ti">🗑️</span><span class="lbl">Wyczyść narysowane</span>
+      </button>
+      <button class="tool-btn" id="exportBtn"><span class="ti">⬇️</span><span class="lbl">Eksportuj JSON</span></button>
+      <div class="tool-hint">Włącz tryb i przeciągnij prostokąt na mapie, aby dodać działkę (zapis w przeglądarce). Usuwanie: kliknij działkę → 🗑️ Usuń, prawy klik na działce, albo przycisk powyżej (wszystkie). „⬇️ Eksportuj JSON" zapisuje wszystkie działki do pliku <b>dzialki.json</b> — wgraj go do repo, aby wszyscy mieszkańcy widzieli te same działki.</div>
+
+      <button class="tool-btn" id="markerBtn" style="margin-top:10px"><span class="ti">📍</span><span class="lbl">Dodaj znacznik</span></button>
+      <button class="tool-btn del" id="clearMarkersBtn" disabled><span class="ti">🧹</span><span class="lbl">Wyczyść znaczniki</span></button>
+      <div class="tool-hint">Znaczniki punktowe (nie działki): włącz tryb i kliknij miejsce na mapie, podaj nazwę, emoji i opis. Znaczniki przeciągasz, edytujesz i usuwasz (prawy klik = usuń).</div>
+
+      <div class="eyebrow">Status działek</div>
+      <div class="chips" id="chips"></div>
+
+      <div class="eyebrow">Podsumowanie</div>
+      <div class="statgrid" id="stats"></div>
+
+      <div id="instSection">
+        <div class="eyebrow">Instytucje</div>
+        <div class="toggle-row" id="instToggle">
+          <span>🏛️ Pokaż na mapie</span>
+          <span class="switch on" id="instSwitch"></span>
+        </div>
+        <div class="legend" id="instLegend" style="margin-top:12px"></div>
+      </div>
+    </div>
+
+    <div class="side-foot">
+      🌲 <span><a href="../index.html">← Wiki dzielnicy</a> · <a href="https://hodowlarp.pl" target="_blank" rel="noopener">hodowlarp.pl</a></span>
+    </div>
+  </aside>
+
+  <div class="stage">
+    <button class="menu-btn" id="menuBtn" title="Menu" aria-label="Otwórz panel boczny">☰</button>
+    <div class="viewport" id="viewport">
+      <div class="content" id="content">
+        <img src="teren.png" alt="Teren dzielnicy Sosny Dolne" id="terrain" width="811" height="912" draggable="false">
+        <div id="plots"></div>
+        <div id="markers"></div>
+        <div id="cmarkers"></div>
+      </div>
+    </div>
+
+    <div class="zoom">
+      <button id="zin" title="Przybliż">+</button>
+      <button id="zout" title="Oddal">−</button>
+      <button id="zreset" class="r" title="Dopasuj">⤢</button>
+    </div>
+
+    <div class="hint">Przeciągnij aby przesunąć · <kbd>scroll</kbd> zoom · kliknij działkę</div>
+
+    <div class="panel" id="panel">
+      <div class="panel-head">
+        <button class="close" id="panelClose">×</button>
+        <div class="num" id="pNum">Działka</div>
+        <h2 id="pTitle">—</h2>
+        <span class="panel-status" id="pStatus"><span class="dot"></span><span class="t">—</span></span>
+      </div>
+      <div class="panel-body" id="panelBody"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3 id="modalTitle">Nowa działka</h3>
+      <button class="close" id="modalClose" aria-label="Zamknij">×</button>
+    </div>
+    <div class="modal-body">
+      <label class="fld"><span>Numer działki</span>
+        <input id="fNum" type="number" min="1" inputmode="numeric"></label>
+      <label class="fld"><span>Nick gracza</span>
+        <input id="fNick" type="text" placeholder="np. Brzytwa — puste = działka wolna" autocomplete="off"></label>
+      <div class="fld"><span>Status</span>
+        <div class="mstatus" id="mstatus">
+          <button data-v="wolna" type="button"><span class="dot"></span>Wolna</button>
+          <button data-v="zajeta" type="button"><span class="dot"></span>Zajęta</button>
+          <button data-v="zarezerwowana" type="button"><span class="dot"></span>Rezerwacja</button>
+        </div>
+      </div>
+      <div class="ferr" id="fErr"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="pbtn ghost" id="modalCancel">Anuluj</button>
+      <button class="pbtn gold" id="modalSave">Zapisz działkę</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="mkBackdrop">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3 id="mkTitle">Nowy znacznik</h3>
+      <button class="close" id="mkClose" aria-label="Zamknij">×</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;gap:12px">
+        <label class="fld" style="flex:1"><span>Nazwa</span>
+          <input id="mkName" type="text" placeholder="np. Ratusz, punkt zbiórki" autocomplete="off"></label>
+        <label class="fld"><span>Emoji</span>
+          <input id="mkEmoji" class="emoji" type="text" maxlength="4" placeholder="📍"></label>
+      </div>
+      <label class="fld"><span>Opis (opcjonalnie)</span>
+        <input id="mkNote" type="text" placeholder="krótki opis miejsca" autocomplete="off"></label>
+      <div class="ferr" id="mkErr"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="pbtn ghost" id="mkCancel">Anuluj</button>
+      <button class="pbtn gold" id="mkSave">Zapisz znacznik</button>
+    </div>
+  </div>
+</div>
+
+<div class="tip" id="tip"></div>
+
+<script>
+// ============================================================
+//  STATUS DEFINITIONS
+// ============================================================
+const STATUS = {
+  wolna:          { label: 'Wolna',          color: '#6b9b4f', bg: 'var(--green-bg)', fg: 'var(--green-fg)' },
+  zajeta:         { label: 'Zajęta',         color: '#c0473e', bg: 'var(--red-bg)',   fg: 'var(--red-fg)'   },
+  zarezerwowana:  { label: 'Zarezerwowana',  color: '#3f78a8', bg: 'var(--blue-bg)',  fg: 'var(--blue-fg)'  },
+};
+
+// ============================================================
+//  PLOTS — pusta lista; działki wprowadzasz ręcznie (✏️ Narysuj działkę)
+// ============================================================
+const PLOTS = [];
+
+// Puste — instytucje/POI dodajesz ręcznie narzędziem „📍 Dodaj znacznik".
+const INSTITUTIONS = [];
+
+// ============================================================
+//  RENDER
+// ============================================================
+const elPlots = document.getElementById('plots');
+const elMarkers = document.getElementById('markers');
+const plotEls = {};
+
+function renderPlot(p) {
+  let d = plotEls[p.id];
+  if (!d) { d = document.createElement('div'); elPlots.appendChild(d); plotEls[p.id] = d; }
+  d.className = 'plot' + (p.custom ? ' custom' : '');
+  d.style.cssText = `left:${p.x}px;top:${p.y}px;width:${p.w}px;height:${p.h}px;--pc:${STATUS[p.status].color}`;
+  d.innerHTML = `<span>${p.id}</span>`;
+  d.dataset.id = p.id;
+  return d;
+}
+for (const p of PLOTS) renderPlot(p);
+
+for (const it of INSTITUTIONS) {
+  const m = document.createElement('div');
+  m.className = 'marker inst';
+  m.style.cssText = `left:${it.x}px;top:${it.y}px`;
+  m.innerHTML = `<div class="pin"><em>${it.emoji}</em></div><div class="cap">${it.name}</div>`;
+  m.addEventListener('click', (e) => {
+    e.stopPropagation();
+    showInstTip(it, e.clientX, e.clientY);
+  });
+  m.addEventListener('pointerenter', (e) => showInstTip(it, e.clientX, e.clientY));
+  m.addEventListener('pointerleave', hideTip);
+  elMarkers.appendChild(m);
+}
+
+function showInstTip(it, clientX, clientY) {
+  tip.innerHTML = `<b>${it.emoji} ${it.name}</b><div class="to">${it.desc}</div>`;
+  tip.style.left = clientX + 'px';
+  tip.style.top = clientY + 'px';
+  tip.classList.add('show');
+}
+
+// ============================================================
+//  ZOOM / PAN
+// ============================================================
+const viewport = document.getElementById('viewport');
+const content = document.getElementById('content');
+const MAP_W = 811, MAP_H = 912;
+let scale = 1, tx = 0, ty = 0, fitScale = 1;
+const MINF = 0.7, MAX = 4;
+
+function apply() { content.style.transform = `translate(${tx}px,${ty}px) scale(${scale})`; }
+function clampScale(s) { return Math.max(fitScale * MINF, Math.min(MAX, s)); }
+
+function fit() {
+  const r = viewport.getBoundingClientRect();
+  const pad = 48;
+  fitScale = Math.min((r.width - pad) / MAP_W, (r.height - pad) / MAP_H);
+  scale = fitScale;
+  tx = (r.width - MAP_W * scale) / 2;
+  ty = (r.height - MAP_H * scale) / 2;
+  apply();
+}
+
+function zoomAt(cx, cy, factor) {
+  const ns = clampScale(scale * factor);
+  if (ns === scale) return;
+  tx = cx - (cx - tx) * (ns / scale);
+  ty = cy - (cy - ty) * (ns / scale);
+  scale = ns; apply();
+}
+
+viewport.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  content.classList.remove('anim');
+  const r = viewport.getBoundingClientRect();
+  zoomAt(e.clientX - r.left, e.clientY - r.top, e.deltaY < 0 ? 1.12 : 1 / 1.12);
+}, { passive: false });
+
+// drag to pan / drag markers / click-to-place markers
+let dragging = false, sx = 0, sy = 0, stx = 0, sty = 0, moved = 0;
+let cmDrag = null, cmMoved = 0;
+viewport.addEventListener('pointerdown', (e) => {
+  if (drawMode) { beginDraw(e); return; }
+  const cm = e.target.closest('.cmarker');
+  if (cm && !markerAddMode) {
+    cmDrag = MARKERS.find(x => x.id == cm.dataset.id); cmMoved = 0; sx = e.clientX; sy = e.clientY;
+    viewport.setPointerCapture(e.pointerId); hideTip(); return;
+  }
+  dragging = true; moved = 0; sx = e.clientX; sy = e.clientY; stx = tx; sty = ty;
+  viewport.classList.add('drag'); content.classList.remove('anim');
+  viewport.setPointerCapture(e.pointerId);
+});
+viewport.addEventListener('pointermove', (e) => {
+  if (drawing) { updateDraw(e); return; }
+  if (cmDrag) {
+    const dx = e.clientX - sx, dy = e.clientY - sy; cmMoved = Math.max(cmMoved, Math.abs(dx) + Math.abs(dy));
+    if (cmMoved > 4) { cmDrag.x = Math.round(cmDrag.x + dx / scale); cmDrag.y = Math.round(cmDrag.y + dy / scale); sx = e.clientX; sy = e.clientY; renderCMarker(cmDrag); }
+    return;
+  }
+  if (!dragging) return;
+  const dx = e.clientX - sx, dy = e.clientY - sy;
+  moved = Math.max(moved, Math.abs(dx) + Math.abs(dy));
+  tx = stx + dx; ty = sty + dy; apply();
+});
+viewport.addEventListener('pointerup', (e) => {
+  if (drawing) { finishDraw(e); return; }
+  if (cmDrag) { if (cmMoved > 4) persistMarkers(); else openMarkerPanel(cmDrag); cmDrag = null; return; }
+  dragging = false; viewport.classList.remove('drag');
+  if (markerAddMode && moved <= 6) placeMarkerAt(e.clientX, e.clientY);
+});
+
+document.getElementById('zin').onclick = () => { const r = viewport.getBoundingClientRect(); zoomAt(r.width/2, r.height/2, 1.35); };
+document.getElementById('zout').onclick = () => { const r = viewport.getBoundingClientRect(); zoomAt(r.width/2, r.height/2, 1/1.35); };
+document.getElementById('zreset').onclick = () => { fit(); };
+
+// ============================================================
+//  TOOLTIP
+// ============================================================
+const tip = document.getElementById('tip');
+function showTip(p, clientX, clientY) {
+  const s = STATUS[p.status];
+  tip.innerHTML = `<b>Działka #${p.id}</b>
+    <div class="ts"><span class="dot" style="background:${s.color}"></span>${s.label}</div>
+    <div class="to">${p.owner ? '👤 ' + p.owner : '🌲 wolna parcela'} · ${p.street}</div>`;
+  tip.style.left = clientX + 'px';
+  tip.style.top = clientY + 'px';
+  tip.classList.add('show');
+}
+function hideTip() { tip.classList.remove('show'); }
+
+elPlots.addEventListener('pointermove', (e) => {
+  const el = e.target.closest('.plot');
+  if (!el || dragging) { return; }
+  const p = PLOTS.find(x => x.id == el.dataset.id);
+  if (p) showTip(p, e.clientX, e.clientY);
+});
+elPlots.addEventListener('pointerleave', hideTip);
+elPlots.addEventListener('pointerdown', hideTip);
+
+// ============================================================
+//  SELECTION + PANEL
+// ============================================================
+const panel = document.getElementById('panel');
+let selected = null;
+
+function avatarColor(name) {
+  let h = 0; for (const c of name) h = (h * 31 + c.charCodeAt(0)) % 360;
+  return `hsl(${h} 38% 38%)`;
+}
+
+function openPlot(p) {
+  if (selected) plotEls[selected]?.classList.remove('sel');
+  selected = p.id;
+  plotEls[p.id].classList.add('sel');
+  const s = STATUS[p.status];
+  document.getElementById('pNum').textContent = `Działka · ${p.street}`;
+  document.getElementById('pTitle').textContent = `#${p.id}`;
+  const ps = document.getElementById('pStatus');
+  ps.style.display = '';
+  ps.style.background = s.bg; ps.style.color = s.fg;
+  ps.querySelector('.dot').style.background = s.color;
+  ps.querySelector('.t').textContent = s.label;
+
+  const body = document.getElementById('panelBody');
+  let html = '';
+  if (p.owner) {
+    html += `<div class="panel-h">Właściciel</div>
+      <div class="owner">
+        <div class="av" style="background:${avatarColor(p.owner)}">${p.owner[0].toUpperCase()}</div>
+        <div><div class="nm">${p.owner}</div><div class="rl">${p.role}</div></div>
+      </div>`;
+  }
+  html += `<div class="panel-h">Dane parceli</div>
+    <div class="kv"><span class="k">Numer</span><span class="v mono">#${p.id}</span></div>
+    <div class="kv"><span class="k">Ulica</span><span class="v">${p.street}</span></div>
+    <div class="kv"><span class="k">Wymiary</span><span class="v mono">${p.size}</span></div>
+    <div class="kv"><span class="k">Powierzchnia</span><span class="v mono">${p.area} bloków²</span></div>`;
+  if (p.since) html += `<div class="kv"><span class="k">Zamieszkana od</span><span class="v">${p.since}</span></div>`;
+  if (p.price) html += `<div class="kv"><span class="k">Cena nadania</span><span class="v mono">${p.price.toLocaleString('pl-PL')} $</span></div>`;
+  html += `<div class="pnote">${p.note}</div>`;
+  if (p.status === 'wolna') html += `<button class="pbtn gold" id="pAction" data-act="rezerwuj">🌲 Zarezerwuj na Discordzie</button>`;
+  else if (p.status === 'zarezerwowana') html += `<button class="pbtn" id="pAction" data-act="status">⏳ Sprawdź status rezerwacji</button>`;
+  else html += `<button class="pbtn" id="pAction" data-act="profil">👤 Profil mieszkańca</button>`;
+  html += `<div class="pnote" id="pActionNote" style="display:none;margin-top:10px"></div>`;
+  if (p.custom) html += `<div style="display:flex;gap:10px;margin-top:10px">
+      <button class="pbtn ghost" id="pEdit" style="flex:1">✏️ Edytuj</button>
+      <button class="pbtn danger" id="pDelete" style="flex:1">🗑️ Usuń</button>
+    </div>`;
+  body.innerHTML = html;
+  const actBtn = document.getElementById('pAction');
+  if (actBtn) actBtn.onclick = () => {
+    const note = document.getElementById('pActionNote');
+    const acts = {
+      rezerwuj: `Napisz na kanale <b>#nieruchomości</b> na Discordzie Sosen Dolnych, podając numer działki <b>#${p.id}</b>. Rejestr: <a href="https://app.notion.com/p/78fe98a27d194009a59d0664c4bc0203" target="_blank" rel="noopener">Rejestr Działek (Notion)</a>.`,
+      status: `Status rezerwacji sprawdzisz w <a href="https://app.notion.com/p/78fe98a27d194009a59d0664c4bc0203" target="_blank" rel="noopener">Rejestrze Działek (Notion)</a> lub na kanale <b>#nieruchomości</b>.`,
+      profil: `Wizytówki mieszkańców znajdziesz na kanale <b>#lista-mieszkańców</b> na Discordzie oraz w <a href="https://app.notion.com/p/b2b55ec66b5d4709baf0b246cc73a2a7" target="_blank" rel="noopener">Rejestrze Mieszkańców (Notion)</a>.`,
+    };
+    note.innerHTML = acts[actBtn.dataset.act] || '';
+    note.style.display = note.style.display === 'none' ? 'block' : 'none';
+  };
+  if (p.custom) {
+    const eb = document.getElementById('pEdit');
+    if (eb) eb.onclick = () => { editingId = p.id; openModal({ x: p.x, y: p.y, w: p.w, h: p.h }, p); };
+    const db = document.getElementById('pDelete');
+    if (db) db.onclick = () => { if (confirm('Usunąć działkę #' + p.id + '?')) deletePlot(p); };
+  }
+  panel.classList.add('open');
+  panel.style.transform = 'translateX(0)';
+}
+function closePanel() {
+  panel.classList.remove('open');
+  panel.style.transform = '';
+  if (selected) { plotEls[selected]?.classList.remove('sel'); selected = null; }
+  if (typeof selMarker !== 'undefined' && selMarker) { cmEls[selMarker]?.classList.remove('sel'); selMarker = null; }
+}
+document.getElementById('panelClose').onclick = closePanel;
+
+elPlots.addEventListener('click', (e) => {
+  if (moved > 6) return; // was a drag, not a click
+  const el = e.target.closest('.plot');
+  if (!el) return;
+  const p = PLOTS.find(x => x.id == el.dataset.id);
+  if (p) openPlot(p);
+});
+
+// ============================================================
+//  FILTER CHIPS
+// ============================================================
+let filter = 'all';
+const counts = { wolna: 0, zajeta: 0, zarezerwowana: 0 };
+PLOTS.forEach(p => counts[p.status]++);
+
+const chipDefs = [
+  { key: 'all', label: 'Wszystkie', color: 'var(--gold-500)', ct: PLOTS.length },
+  { key: 'wolna', label: 'Wolne', color: STATUS.wolna.color, ct: counts.wolna },
+  { key: 'zajeta', label: 'Zajęte', color: STATUS.zajeta.color, ct: counts.zajeta },
+  { key: 'zarezerwowana', label: 'Rezerwacje', color: STATUS.zarezerwowana.color, ct: counts.zarezerwowana },
+];
+const chipsEl = document.getElementById('chips');
+chipDefs.forEach(c => {
+  const b = document.createElement('div');
+  b.className = 'chip' + (c.key === 'all' ? ' on' : '');
+  b.dataset.key = c.key;
+  b.innerHTML = `${c.key !== 'all' ? `<span class="dot" style="background:${c.color}"></span>` : ''}${c.label} <span class="ct">${c.ct}</span>`;
+  b.onclick = () => setFilter(c.key);
+  chipsEl.appendChild(b);
+});
+
+function setFilter(key) {
+  filter = key;
+  document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c.dataset.key === key));
+  PLOTS.forEach(p => {
+    plotEls[p.id].classList.toggle('dim', key !== 'all' && p.status !== key);
+  });
+}
+
+// stats
+const statsEl = document.getElementById('stats');
+function renderStats(){
+  statsEl.innerHTML = '';
+  [['Wolne', counts.wolna, STATUS.wolna.color], ['Zajęte', counts.zajeta, STATUS.zajeta.color],
+   ['Rezerwacje', counts.zarezerwowana, STATUS.zarezerwowana.color], ['Łącznie', PLOTS.length, 'var(--gold-500)']]
+  .forEach(([l, num, col]) => {
+    const d = document.createElement('div');
+    d.className = 'stat';
+    d.innerHTML = `<div class="n" style="color:${col}">${num}</div><div class="l">${l}</div>`;
+    statsEl.appendChild(d);
+  });
+}
+renderStats();
+function refreshCounts(){
+  counts.wolna = counts.zajeta = counts.zarezerwowana = 0;
+  PLOTS.forEach(p => counts[p.status]++);
+  const setCt = (k, v) => { const el = document.querySelector(`.chip[data-key="${k}"] .ct`); if (el) el.textContent = v; };
+  setCt('all', PLOTS.length); setCt('wolna', counts.wolna); setCt('zajeta', counts.zajeta); setCt('zarezerwowana', counts.zarezerwowana);
+  renderStats();
+  if (typeof updateClearBtn === 'function') updateClearBtn();
+}
+
+// institution legend + toggle
+const instLegend = document.getElementById('instLegend');
+INSTITUTIONS.forEach(it => {
+  const r = document.createElement('div');
+  r.className = 'leg-row';
+  r.innerHTML = `<span style="width:18px;text-align:center">${it.emoji}</span> ${it.name}`;
+  instLegend.appendChild(r);
+});
+let instOn = true;
+function toggleInst() {
+  instOn = !instOn;
+  document.getElementById('instSwitch').classList.toggle('on', instOn);
+  document.querySelectorAll('.marker.inst').forEach(m => m.classList.toggle('hidden', !instOn));
+}
+document.getElementById('instToggle').onclick = toggleInst;
+// ukryj sekcję Instytucje, gdy pusta (mapa czysta, gotowa do ręcznego uzupełnienia)
+if (!INSTITUTIONS.length) { const s = document.getElementById('instSection'); if (s) s.style.display = 'none'; }
+
+// ============================================================
+//  SEARCH
+// ============================================================
+const searchEl = document.getElementById('search');
+searchEl.addEventListener('input', () => {
+  const q = searchEl.value.trim();
+  PLOTS.forEach(p => plotEls[p.id].classList.remove('hit'));
+  if (!q) { setFilter(filter); return; } // wyczyść przyciemnienie, wróć do aktywnego filtra
+  const matches = PLOTS.filter(p => String(p.id).includes(q));
+  PLOTS.forEach(p => {
+    const m = matches.includes(p);
+    plotEls[p.id].classList.toggle('dim', !m);
+  });
+});
+searchEl.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter') return;
+  const p = PLOTS.find(x => String(x.id) === searchEl.value.trim());
+  if (p) flyTo(p);
+});
+
+function flyTo(p) {
+  const r = viewport.getBoundingClientRect();
+  const ns = clampScale(1.7);
+  const cx = p.x + p.w / 2, cy = p.y + p.h / 2;
+  scale = ns;
+  tx = r.width / 2 - cx * scale;
+  ty = r.height / 2 - cy * scale;
+  apply();
+  plotEls[p.id].classList.add('hit');
+  openPlot(p);
+  setTimeout(() => plotEls[p.id].classList.remove('hit'), 2400);
+}
+
+// close panel on background click
+viewport.addEventListener('click', (e) => {
+  if (moved > 6) return;
+  if (!e.target.closest('.plot') && !e.target.closest('.cmarker')) closePanel();
+});
+
+// mobile sidebar toggle
+const sideEl = document.querySelector('.side');
+document.getElementById('menuBtn').onclick = (e) => {
+  e.stopPropagation();
+  sideEl.classList.toggle('open');
+};
+viewport.addEventListener('pointerdown', () => sideEl.classList.remove('open'));
+
+// ============================================================
+//  DRAW / CREATE PLOTS
+// ============================================================
+const LS_KEY = 'sosny_custom_plots_v2';
+let drawMode = false, drawing = false, dStartX = 0, dStartY = 0, tempEl = null;
+let modalRect = null, editingId = null, modalStatus = 'wolna';
+
+const drawBtn = document.getElementById('drawBtn');
+function setDrawMode(on){
+  drawMode = on;
+  if (on && typeof setMarkerAddMode === 'function') setMarkerAddMode(false);
+  drawBtn.classList.toggle('on', on);
+  viewport.classList.toggle('draw', on);
+  drawBtn.querySelector('.lbl').textContent = on ? 'Anuluj rysowanie' : 'Narysuj działkę';
+}
+drawBtn.onclick = () => setDrawMode(!drawMode);
+
+function toContent(cx, cy){
+  const r = viewport.getBoundingClientRect();
+  return { x: (cx - r.left - tx) / scale, y: (cy - r.top - ty) / scale };
+}
+function beginDraw(e){
+  drawing = true; hideTip();
+  const p = toContent(e.clientX, e.clientY);
+  dStartX = p.x; dStartY = p.y;
+  tempEl = document.createElement('div');
+  tempEl.className = 'draw-temp';
+  tempEl.style.cssText = `left:${p.x}px;top:${p.y}px;width:0;height:0`;
+  elPlots.appendChild(tempEl);
+  viewport.setPointerCapture(e.pointerId);
+}
+function updateDraw(e){
+  if (!tempEl) return;
+  const p = toContent(e.clientX, e.clientY);
+  const x = Math.min(p.x, dStartX), y = Math.min(p.y, dStartY);
+  const w = Math.abs(p.x - dStartX), h = Math.abs(p.y - dStartY);
+  tempEl.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
+}
+function finishDraw(e){
+  drawing = false;
+  const p = toContent(e.clientX, e.clientY);
+  const x = Math.round(Math.min(p.x, dStartX)), y = Math.round(Math.min(p.y, dStartY));
+  const w = Math.round(Math.abs(p.x - dStartX)), h = Math.round(Math.abs(p.y - dStartY));
+  if (tempEl){ tempEl.remove(); tempEl = null; }
+  setDrawMode(false);
+  if (w < 6 || h < 6) return;
+  editingId = null;
+  openModal({ x, y, w, h }, null);
+}
+
+function nextId(){
+  let m = 0; PLOTS.forEach(p => { const v = +p.id; if (v > m) m = v; });
+  return m + 1;
+}
+
+const modalBackdrop = document.getElementById('modalBackdrop');
+function setModalStatus(v){
+  modalStatus = v;
+  document.querySelectorAll('#mstatus button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+}
+document.querySelectorAll('#mstatus button').forEach(b => b.onclick = () => setModalStatus(b.dataset.v));
+
+function openModal(rect, plot){
+  modalRect = rect;
+  document.getElementById('modalTitle').textContent = plot ? `Edytuj działkę #${plot.id}` : 'Nowa działka';
+  document.getElementById('fNum').value = plot ? plot.id : nextId();
+  document.getElementById('fNick').value = plot && plot.owner ? plot.owner : '';
+  setModalStatus(plot ? plot.status : 'wolna');
+  document.getElementById('fErr').textContent = '';
+  modalBackdrop.classList.add('open');
+  setTimeout(() => document.getElementById('fNum').focus(), 40);
+}
+function closeModal(){ modalBackdrop.classList.remove('open'); editingId = null; }
+document.getElementById('modalClose').onclick = closeModal;
+document.getElementById('modalCancel').onclick = closeModal;
+modalBackdrop.addEventListener('click', e => { if (e.target === modalBackdrop) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && modalBackdrop.classList.contains('open')) closeModal(); });
+
+function saveModal(){
+  const num = parseInt(document.getElementById('fNum').value, 10);
+  const nick = document.getElementById('fNick').value.trim();
+  const err = document.getElementById('fErr');
+  if (!num || num < 1){ err.textContent = 'Podaj poprawny numer działki.'; return; }
+  const clash = PLOTS.find(p => +p.id === num && String(p.id) !== String(editingId));
+  if (clash){ err.textContent = `Działka #${num} już istnieje.`; return; }
+  if (modalStatus !== 'wolna' && !nick){ err.textContent = 'Podaj nick gracza dla zajętej / zarezerwowanej działki.'; return; }
+  const note = nick
+    ? (modalStatus === 'zarezerwowana' ? `Zarezerwowana przez ${nick}. Oczekuje na potwierdzenie budowy.` : `Posesja gracza ${nick}.`)
+    : 'Działka dostępna do nadania. Zgłoś się na kanale #nieruchomości na Discordzie.';
+
+  let target;
+  if (editingId != null){
+    const p = PLOTS.find(x => String(x.id) === String(editingId));
+    if (String(p.id) !== String(num)){ plotEls[p.id]?.remove(); delete plotEls[p.id]; }
+    Object.assign(p, { id: num, status: modalStatus, owner: nick || null, role: nick ? 'Mieszkaniec' : null, note });
+    renderPlot(p); target = p;
+  } else {
+    const p = {
+      id: num, x: modalRect.x, y: modalRect.y, w: modalRect.w, h: modalRect.h,
+      status: modalStatus, owner: nick || null, role: nick ? 'Mieszkaniec' : null,
+      street: 'dz. użytkownika', size: `${modalRect.w}×${modalRect.h}`, area: modalRect.w * modalRect.h,
+      note, custom: true,
+    };
+    PLOTS.push(p); renderPlot(p); target = p;
+  }
+  editingId = null;
+  closeModal(); refreshCounts(); setFilter('all'); persist();
+  if (target) openPlot(target);
+}
+document.getElementById('modalSave').onclick = saveModal;
+document.getElementById('fNum').addEventListener('keydown', e => { if (e.key === 'Enter') saveModal(); });
+document.getElementById('fNick').addEventListener('keydown', e => { if (e.key === 'Enter') saveModal(); });
+
+function deletePlot(p){
+  plotEls[p.id]?.remove(); delete plotEls[p.id];
+  const i = PLOTS.indexOf(p); if (i >= 0) PLOTS.splice(i, 1);
+  closePanel(); refreshCounts(); persist();
+}
+
+// right-click on a drawn plot = quick delete
+elPlots.addEventListener('contextmenu', (e) => {
+  const el = e.target.closest('.plot');
+  if (!el) return;
+  const p = PLOTS.find(x => x.id == el.dataset.id);
+  if (!p || !p.custom) return;
+  e.preventDefault(); hideTip();
+  if (confirm(`Usunąć działkę #${p.id}?`)) deletePlot(p);
+});
+
+// clear ALL drawn plots
+const clearBtn = document.getElementById('clearBtn');
+function updateClearBtn(){
+  const n = PLOTS.filter(p => p.custom).length;
+  clearBtn.disabled = n === 0;
+  clearBtn.querySelector('.lbl').textContent = n ? `Wyczyść narysowane (${n})` : 'Wyczyść narysowane';
+}
+clearBtn.onclick = () => {
+  const list = PLOTS.filter(p => p.custom);
+  if (!list.length) return;
+  if (!confirm(`Usunąć wszystkie narysowane działki (${list.length})?`)) return;
+  list.forEach(p => { plotEls[p.id]?.remove(); delete plotEls[p.id]; });
+  for (let i = PLOTS.length - 1; i >= 0; i--) if (PLOTS[i].custom) PLOTS.splice(i, 1);
+  closePanel(); refreshCounts(); persist();
+};
+
+function persist(){
+  try {
+    const custom = PLOTS.filter(p => p.custom).map(p => ({
+      id: p.id, x: p.x, y: p.y, w: p.w, h: p.h, status: p.status,
+      owner: p.owner, role: p.role, street: p.street, size: p.size, area: p.area, note: p.note,
+    }));
+    localStorage.setItem(LS_KEY, JSON.stringify(custom));
+  } catch (e) {}
+}
+function loadCustom(){
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (!raw) return;
+    JSON.parse(raw).forEach(p => {
+      p.custom = true;
+      if (!PLOTS.some(q => +q.id === +p.id)) { PLOTS.push(p); renderPlot(p); }
+    });
+  } catch (e) {}
+}
+
+// ============================================================
+//  SHARED PLOTS — dzialki.json (kanoniczne, wspólne dla wszystkich)
+//  Utrzymywane przez władzę; wgrywane do repo obok index.html.
+// ============================================================
+async function loadDzialki(){
+  try {
+    const res = await fetch('dzialki.json', { cache: 'no-store' });
+    if (!res.ok) return;
+    const arr = await res.json();
+    if (!Array.isArray(arr)) return;
+    arr.forEach(p => {
+      if (!STATUS[p.status]) p.status = 'wolna';
+      p.custom = false;
+      if (!PLOTS.some(q => +q.id === +p.id)) { PLOTS.push(p); renderPlot(p); }
+    });
+  } catch (e) { /* brak pliku / file:// — mapa działa dalej z pustą bazą */ }
+}
+
+// Eksport wszystkich działek (baza + narysowane) jako dzialki.json do wgrania do repo
+document.getElementById('exportBtn').onclick = () => {
+  const data = PLOTS.map(p => ({
+    id: p.id, x: p.x, y: p.y, w: p.w, h: p.h, status: p.status,
+    owner: p.owner, role: p.role, street: p.street, size: p.size, area: p.area, note: p.note,
+  }));
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'dzialki.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+
+// ============================================================
+//  CUSTOM MARKERS (znaczniki punktowe)
+// ============================================================
+const MK_KEY = 'sosny_custom_markers_v1';
+const MK_COLOR = '#e0392b';
+let MARKERS = [];
+let markerAddMode = false, mkEditingId = null, mkPendingXY = null, selMarker = null;
+
+const elCMarkers = document.getElementById('cmarkers');
+const cmEls = {};
+function escapeHtml(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function renderCMarker(m){
+  let el = cmEls[m.id];
+  if (!el){ el = document.createElement('div'); elCMarkers.appendChild(el); cmEls[m.id] = el; }
+  el.className = 'cmarker' + (selMarker === m.id ? ' sel' : '');
+  el.style.cssText = `left:${m.x}px;top:${m.y}px;--pc:${MK_COLOR}`;
+  el.dataset.id = m.id;
+  el.innerHTML = `<div class="pin"><em>${m.emoji || '📍'}</em></div><div class="cap">${escapeHtml(m.name)}</div>`;
+  return el;
+}
+
+// hover tooltip
+elCMarkers.addEventListener('pointermove', (e) => {
+  const el = e.target.closest('.cmarker'); if (!el || dragging || cmDrag) return;
+  const m = MARKERS.find(x => x.id == el.dataset.id); if (!m) return;
+  tip.innerHTML = `<b>${m.emoji || '📍'} ${escapeHtml(m.name)}</b>${m.note ? `<div class="to">${escapeHtml(m.note)}</div>` : ''}`;
+  tip.style.left = e.clientX + 'px'; tip.style.top = e.clientY + 'px'; tip.classList.add('show');
+});
+elCMarkers.addEventListener('pointerleave', hideTip);
+
+// add mode
+const markerBtn = document.getElementById('markerBtn');
+function setMarkerAddMode(on){
+  markerAddMode = on;
+  if (on) setDrawMode(false);
+  markerBtn.classList.toggle('on', on);
+  viewport.classList.toggle('mkadd', on);
+  markerBtn.querySelector('.lbl').textContent = on ? 'Anuluj znacznik' : 'Dodaj znacznik';
+}
+markerBtn.onclick = () => setMarkerAddMode(!markerAddMode);
+
+function placeMarkerAt(cx, cy){
+  const p = toContent(cx, cy);
+  if (p.x < 0 || p.y < 0 || p.x > MAP_W || p.y > MAP_H){ setMarkerAddMode(false); return; }
+  mkPendingXY = { x: Math.round(p.x), y: Math.round(p.y) }; mkEditingId = null; setMarkerAddMode(false); openMkModal(null);
+}
+
+// modal
+const mkBackdrop = document.getElementById('mkBackdrop');
+function openMkModal(m){
+  document.getElementById('mkTitle').textContent = m ? 'Edytuj znacznik' : 'Nowy znacznik';
+  document.getElementById('mkName').value = m ? m.name : '';
+  document.getElementById('mkEmoji').value = m ? (m.emoji || '') : '📍';
+  document.getElementById('mkNote').value = m ? (m.note || '') : '';
+  document.getElementById('mkErr').textContent = '';
+  mkBackdrop.classList.add('open');
+  setTimeout(() => document.getElementById('mkName').focus(), 40);
+}
+function closeMkModal(){ mkBackdrop.classList.remove('open'); mkEditingId = null; mkPendingXY = null; }
+document.getElementById('mkClose').onclick = closeMkModal;
+document.getElementById('mkCancel').onclick = closeMkModal;
+mkBackdrop.addEventListener('click', e => { if (e.target === mkBackdrop) closeMkModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && mkBackdrop.classList.contains('open')) closeMkModal(); });
+function mkNextId(){ let mx = 0; MARKERS.forEach(m => { if (+m.id > mx) mx = +m.id; }); return mx + 1; }
+function saveMkModal(){
+  const name = document.getElementById('mkName').value.trim();
+  const emoji = document.getElementById('mkEmoji').value.trim() || '📍';
+  const note = document.getElementById('mkNote').value.trim();
+  const err = document.getElementById('mkErr');
+  if (!name){ err.textContent = 'Podaj nazwę znacznika.'; return; }
+  let target;
+  if (mkEditingId != null){ const m = MARKERS.find(x => x.id == mkEditingId); Object.assign(m, { name, emoji, note }); renderCMarker(m); target = m; }
+  else { const m = { id: mkNextId(), x: mkPendingXY.x, y: mkPendingXY.y, name, emoji, note }; MARKERS.push(m); renderCMarker(m); target = m; }
+  mkEditingId = null; mkPendingXY = null; closeMkModal(); persistMarkers(); updateClearMarkersBtn(); if (target) openMarkerPanel(target);
+}
+document.getElementById('mkSave').onclick = saveMkModal;
+document.getElementById('mkName').addEventListener('keydown', e => { if (e.key === 'Enter') saveMkModal(); });
+document.getElementById('mkNote').addEventListener('keydown', e => { if (e.key === 'Enter') saveMkModal(); });
+
+// panel (reuse #panel)
+function openMarkerPanel(m){
+  if (selected){ plotEls[selected]?.classList.remove('sel'); selected = null; }
+  if (selMarker){ cmEls[selMarker]?.classList.remove('sel'); }
+  selMarker = m.id; cmEls[m.id]?.classList.add('sel');
+  document.getElementById('pNum').textContent = 'Znacznik';
+  document.getElementById('pTitle').innerHTML = `${m.emoji || '📍'} ${escapeHtml(m.name)}`;
+  document.getElementById('pStatus').style.display = 'none';
+  let html = '';
+  if (m.note) html += `<div class="pnote">${escapeHtml(m.note)}</div>`;
+  html += `<div class="kv"><span class="k">Współrzędne</span><span class="v mono">${m.x}, ${m.y}</span></div>`;
+  html += `<div style="display:flex;gap:10px;margin-top:14px">
+      <button class="pbtn ghost" id="mkEdit" style="flex:1">✏️ Edytuj</button>
+      <button class="pbtn danger" id="mkDelete" style="flex:1">🗑️ Usuń</button></div>`;
+  document.getElementById('panelBody').innerHTML = html;
+  document.getElementById('mkEdit').onclick = () => { mkEditingId = m.id; openMkModal(m); };
+  document.getElementById('mkDelete').onclick = () => { if (confirm('Usunąć znacznik „' + m.name + '”?')) deleteMarker(m); };
+  panel.classList.add('open'); panel.style.transform = 'translateX(0)';
+}
+function deleteMarker(m){ cmEls[m.id]?.remove(); delete cmEls[m.id]; const i = MARKERS.indexOf(m); if (i >= 0) MARKERS.splice(i, 1); if (selMarker === m.id) selMarker = null; closePanel(); persistMarkers(); updateClearMarkersBtn(); }
+
+// right-click marker = quick delete
+elCMarkers.addEventListener('contextmenu', (e) => {
+  const el = e.target.closest('.cmarker'); if (!el) return;
+  const m = MARKERS.find(x => x.id == el.dataset.id); if (!m) return;
+  e.preventDefault(); hideTip();
+  if (confirm(`Usunąć znacznik „${m.name}”?`)) deleteMarker(m);
+});
+
+// clear all
+const clearMarkersBtn = document.getElementById('clearMarkersBtn');
+function updateClearMarkersBtn(){ const b = document.getElementById('clearMarkersBtn'); if (!b) return; b.disabled = MARKERS.length === 0; b.querySelector('.lbl').textContent = MARKERS.length ? `Wyczyść znaczniki (${MARKERS.length})` : 'Wyczyść znaczniki'; }
+clearMarkersBtn.onclick = () => {
+  if (!MARKERS.length) return;
+  if (!confirm(`Usunąć wszystkie znaczniki (${MARKERS.length})?`)) return;
+  MARKERS.slice().forEach(m => { cmEls[m.id]?.remove(); delete cmEls[m.id]; });
+  MARKERS = []; selMarker = null; closePanel(); persistMarkers(); updateClearMarkersBtn();
+};
+
+function persistMarkers(){ try { localStorage.setItem(MK_KEY, JSON.stringify(MARKERS)); } catch (e) {} }
+function loadMarkers(){ try { const raw = localStorage.getItem(MK_KEY); if (!raw) return; MARKERS = JSON.parse(raw) || []; MARKERS.forEach(renderCMarker); } catch (e) { MARKERS = []; } }
+
+// ============================================================
+//  INIT
+// ============================================================
+(async () => {
+  await loadDzialki();
+  loadCustom();
+  loadMarkers();
+  updateClearMarkersBtn();
+  refreshCounts();
+  setFilter('all');
+})();
+const terrainImg = document.getElementById('terrain');
+if (terrainImg.complete) fit(); else terrainImg.onload = fit;
+window.addEventListener('resize', () => { content.classList.remove('anim'); fit(); });
+</script>
+</body>
+</html>

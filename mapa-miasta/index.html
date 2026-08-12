@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HodowlaRP — Interaktywna mapa miasta</title>
+<link rel="icon" type="image/png" href="../assets/logo.png">
+<link rel="stylesheet" href="../styles.css?v=3">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font-family: var(--font-body); color: var(--text-body); background: var(--forest-900); overflow: hidden; }
+  #app { display: flex; height: 100vh; }
+
+  /* ---------------- SIDEBAR ---------------- */
+  .side {
+    width: 20rem; flex-shrink: 0; align-self: stretch;
+    background: var(--forest-800); color: var(--parchment-50);
+    display: flex; flex-direction: column;
+    border-right: 4px solid transparent;
+    background-image: linear-gradient(var(--forest-800),var(--forest-800)),
+                      linear-gradient(180deg,var(--gold-500),var(--moss-500),var(--gold-500));
+    background-origin: border-box; background-clip: padding-box, border-box;
+  }
+  .side-scroll { overflow-y: auto; padding: 20px 16px 24px; flex: 1; }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 0 2px 4px; }
+  .brand img { width: 40px; height: 40px; object-fit: contain; }
+  .brand b { font-family: var(--font-pixel); font-weight: 700; font-size: 17px; color: var(--parchment-50); letter-spacing: .01em; }
+  .brand small { display: block; font-family: var(--font-pixel); font-size: 11px; color: var(--moss-300); letter-spacing: .04em; margin-top: 2px; }
+
+  .eyebrow { font-family: var(--font-pixel); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--gold-500); margin: 22px 4px 9px; }
+
+  .search { position: relative; margin-top: 18px; }
+  .search input {
+    width: 100%; padding: 9px 12px 9px 34px; border-radius: var(--radius-sm);
+    border: 1px solid var(--forest-700); background: rgba(0,0,0,.28);
+    color: var(--parchment-50); font-family: var(--font-mono); font-size: 14px; outline: none;
+  }
+  .search input::placeholder { color: var(--moss-300); font-family: var(--font-body); }
+  .search input:focus { border-color: var(--gold-500); background: rgba(0,0,0,.4); }
+  .search .ico { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--moss-300); font-size: 14px; pointer-events: none; }
+
+  .tool-btn { display: flex; align-items: center; gap: 9px; width: 100%; padding: 10px 12px;
+    border-radius: var(--radius-sm); border: 1px solid var(--forest-700); background: rgba(0,0,0,.22);
+    color: var(--parchment-100); font-family: var(--font-body); font-weight: 600; font-size: 14px; cursor: pointer;
+    transition: all var(--duration-fast) var(--ease-standard); }
+  .tool-btn:hover { border-color: var(--gold-600); color: var(--gold-300); }
+  .tool-btn.on { background: var(--gold-600); border-color: var(--gold-500); color: var(--forest-900); }
+  .tool-btn .ti { font-size: 15px; }
+  .tool-btn + .tool-btn { margin-top: 8px; }
+  .tool-btn.del:hover { border-color: var(--red-line); color: #e0938c; }
+  .tool-btn:disabled { opacity: .45; cursor: default; pointer-events: none; }
+  .tool-hint { font-size: 11.5px; color: var(--moss-300); margin-top: 8px; line-height: 1.45; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; padding: 6px 11px; border-radius: var(--radius-pill);
+    font-size: 13px; font-weight: 600; border: 1px solid var(--forest-700); background: rgba(0,0,0,.2); color: var(--moss-300);
+    transition: all var(--duration-fast) var(--ease-standard); user-select: none; }
+  .chip:hover { border-color: var(--gold-600); color: var(--gold-300); }
+  .chip .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .chip.on { background: rgba(63,193,104,.14); border-color: var(--gold-500); color: var(--parchment-50); }
+  .chip .ct { font-family: var(--font-mono); font-weight: 500; opacity: .7; font-size: 12px; }
+
+  .statgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .stat { background: rgba(0,0,0,.24); border: 1px solid var(--forest-700); border-radius: var(--radius-sm); padding: 10px 12px; }
+  .stat .n { font-family: var(--font-display); font-weight: 800; font-size: 22px; line-height: 1; color: var(--parchment-50); }
+  .stat .l { font-size: 11.5px; color: var(--moss-300); margin-top: 4px; }
+
+  .legend { display: flex; flex-direction: column; gap: 7px; }
+  .leg-row { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--parchment-100); text-decoration: none; padding: 3px 4px; border-radius: var(--radius-xs); }
+  .leg-row .sw { width: 15px; height: 15px; border-radius: 3px; flex-shrink: 0; border: 1.5px solid rgba(255,255,255,.25); }
+  a.leg-row { cursor: pointer; }
+  a.leg-row:hover { background: rgba(63,193,104,.12); color: var(--gold-300); }
+  .leg-row.here { background: rgba(224,57,43,.14); border: 1px solid rgba(224,57,43,.4); }
+  .leg-row .go { margin-left: auto; font-family: var(--font-mono); font-size: 11px; color: var(--gold-300); }
+
+  .side-foot { padding: 14px 18px; border-top: 1px solid var(--forest-700); font-size: 12px; color: var(--moss-300); display: flex; flex-direction: column; gap: 6px; }
+  .side-foot a { color: var(--gold-300); text-decoration: none; }
+  .side-foot a:hover { text-decoration: underline; }
+
+  /* ---------------- MAP STAGE ---------------- */
+  .stage { flex: 1; position: relative; min-width: 0; overflow: hidden;
+    background: radial-gradient(120% 90% at 30% 20%, #1a1d24 0%, #101217 55%, #0a0b0e 100%); }
+  .viewport { position: absolute; inset: 0; cursor: grab; }
+  .viewport.drag { cursor: grabbing; }
+  .viewport.add { cursor: crosshair; }
+  .content { position: absolute; top: 0; left: 0; transform-origin: 0 0; will-change: transform; }
+  .content > img { display: block; image-rendering: pixelated; filter: drop-shadow(0 12px 34px rgba(0,0,0,.6)); }
+
+  .cmarker { position: absolute; transform: translate(-50%, -100%); cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; z-index: 4;
+    transition: opacity var(--duration-base) linear; }
+  .cmarker .pin { width: 34px; height: 34px; border-radius: 50% 50% 50% 2px; transform: rotate(45deg);
+    background: var(--forest-900); border: 2.5px solid var(--pc); box-shadow: 0 3px 12px rgba(0,0,0,.6);
+    display: flex; align-items: center; justify-content: center; transition: transform var(--duration-fast) var(--ease-standard); }
+  .cmarker .pin em { transform: rotate(-45deg); font-style: normal; font-size: 16px; line-height: 1; }
+  .cmarker .cap { margin-top: 5px; font-family: var(--font-body); font-weight: 600; font-size: 11.5px;
+    color: var(--parchment-50); background: rgba(10,11,14,.85); padding: 2px 8px; border-radius: 999px;
+    white-space: nowrap; box-shadow: 0 1px 4px rgba(0,0,0,.5); border: 1px solid var(--forest-700); }
+  .cmarker:hover .pin { transform: rotate(45deg) scale(1.08); }
+  .cmarker.sel .pin { box-shadow: 0 0 0 3px var(--gold-500), 0 3px 12px rgba(0,0,0,.6); }
+  .cmarker.dim { opacity: .12; pointer-events: none; }
+  .cmarker.hit .pin { animation: cpulse 1.1s var(--ease-standard) 2; }
+  @keyframes cpulse { 0%,100%{ box-shadow:0 0 0 3px var(--gold-500),0 3px 12px rgba(0,0,0,.6); } 50%{ box-shadow:0 0 0 8px var(--gold-300),0 0 22px var(--gold-500); } }
+
+  /* zoom controls */
+  .zoom { position: absolute; right: 18px; bottom: 18px; display: flex; flex-direction: column; gap: 1px; border-radius: var(--radius-sm); overflow: hidden; box-shadow: var(--shadow-md); }
+  .zoom button { width: 42px; height: 42px; border: none; cursor: pointer; background: var(--forest-800);
+    color: var(--parchment-50); font-size: 20px; font-family: var(--font-display); display: flex; align-items: center; justify-content: center; transition: background var(--duration-fast) linear; }
+  .zoom button:hover { background: var(--forest-600); color: var(--gold-500); }
+  .zoom button:active { transform: translateY(1px); }
+  .zoom button.r { font-size: 15px; }
+
+  .hint { position: absolute; left: 18px; bottom: 18px; font-size: 12px; color: var(--parchment-100);
+    background: rgba(10,11,14,.66); padding: 7px 12px; border-radius: var(--radius-sm); font-family: var(--font-body); border: 1px solid var(--forest-700); }
+  .hint kbd { font-family: var(--font-mono); background: rgba(255,255,255,.14); padding: 1px 5px; border-radius: 3px; font-size: 11px; }
+
+  /* tooltip */
+  .tip { position: fixed; z-index: 40; pointer-events: none; transform: translate(-50%, calc(-100% - 14px));
+    background: var(--forest-900); color: var(--parchment-50); border: 1px solid var(--gold-600);
+    border-radius: var(--radius-sm); padding: 7px 11px; box-shadow: var(--shadow-md); opacity: 0; transition: opacity var(--duration-fast) linear; max-width: 220px; }
+  .tip.show { opacity: 1; }
+  .tip b { font-family: var(--font-body); font-size: 13px; }
+  .tip .tc { font-size: 12px; color: var(--moss-300); margin-top: 2px; }
+
+  /* ---------------- DETAIL PANEL ---------------- */
+  .panel { position: absolute; top: 0; right: 0; height: 100%; width: 360px; max-width: 88vw;
+    background: var(--forest-800); box-shadow: -14px 0 40px rgba(0,0,0,.5);
+    transform: translateX(100%); transition: transform var(--duration-slow) var(--ease-out);
+    display: flex; flex-direction: column; z-index: 30; }
+  .panel.open { transform: translateX(0); }
+  .panel-head { padding: 22px 24px 18px; position: relative;
+    background: radial-gradient(120% 140% at 0% 0%, var(--forest-700), var(--forest-900)); color: var(--parchment-50); }
+  .panel-head .close { position: absolute; top: 14px; right: 14px; width: 32px; height: 32px; border: none;
+    background: rgba(255,255,255,.12); color: var(--parchment-50); border-radius: var(--radius-sm); cursor: pointer; font-size: 18px; line-height: 1; }
+  .panel-head .close:hover { background: rgba(255,255,255,.22); }
+  .panel-head .cat { display: inline-flex; align-items: center; gap: 7px; font-family: var(--font-mono); font-size: 12px; color: var(--gold-300); letter-spacing: .04em; }
+  .panel-head .cat .dot { width: 9px; height: 9px; border-radius: 50%; }
+  .panel-head h2 { font-family: var(--font-display); font-weight: 800; font-size: 26px; margin: 6px 0 0; letter-spacing: var(--tracking-snug); display: flex; align-items: center; gap: 10px; }
+  .panel-body { padding: 16px 24px 24px; overflow-y: auto; flex: 1; }
+  .pnote { font-size: 14px; line-height: 1.6; color: var(--parchment-100); margin: 0 0 14px;
+    padding: 12px 14px; border-left: 3px solid var(--gold-500); background: var(--green-bg);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0; color: var(--green-fg); }
+  .kv { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px dashed var(--forest-700); font-size: 14px; }
+  .kv .k { color: var(--moss-300); }
+  .kv .v { font-weight: 600; color: var(--parchment-50); text-align: right; }
+  .kv .v.mono { font-family: var(--font-mono); font-weight: 500; }
+  .pbtn { display: block; width: 100%; margin-top: 12px; padding: 12px; border: none; cursor: pointer;
+    border-radius: var(--radius-sm); font-family: var(--font-body); font-weight: 600; font-size: 15px;
+    background: var(--forest-700); color: var(--parchment-50); transition: background var(--duration-fast) linear; text-align: center; text-decoration: none; }
+  .pbtn:hover { background: var(--forest-600); }
+  .pbtn.gold { background: var(--gold-500); color: var(--forest-900); }
+  .pbtn.gold:hover { background: var(--gold-600); }
+  .pbtn.ghost { background: transparent; border: 1.5px solid var(--forest-600); color: var(--parchment-100); }
+  .pbtn.ghost:hover { background: rgba(255,255,255,.06); }
+  .pbtn.danger { background: var(--red-line); color: #fff; }
+  .pbtn.danger:hover { background: #a83a32; }
+  .prow { display: flex; gap: 10px; margin-top: 12px; }
+  .prow .pbtn { margin-top: 0; flex: 1; }
+
+  /* ---------------- MODAL ---------------- */
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: none; align-items: center; justify-content: center; z-index: 60; }
+  .modal-backdrop.open { display: flex; }
+  .modal { width: 400px; max-width: 92vw; background: var(--forest-800); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); overflow: hidden; border: 1px solid var(--forest-600); }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px;
+    background: radial-gradient(120% 140% at 0% 0%, var(--forest-700), var(--forest-900)); color: var(--parchment-50); }
+  .modal-head h3 { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 21px; letter-spacing: var(--tracking-snug); }
+  .modal-head .close { width: 30px; height: 30px; border: none; background: rgba(255,255,255,.12); color: var(--parchment-50); border-radius: var(--radius-sm); cursor: pointer; font-size: 18px; line-height: 1; }
+  .modal-head .close:hover { background: rgba(255,255,255,.22); }
+  .modal-body { padding: 18px 20px 6px; display: flex; flex-direction: column; gap: 14px; }
+  .fld { display: flex; flex-direction: column; gap: 6px; }
+  .fld > span { font-size: 13px; font-weight: 600; color: var(--moss-300); }
+  .fld input { padding: 9px 11px; border: 1px solid var(--forest-600); border-radius: var(--radius-sm);
+    font-family: var(--font-body); font-size: 15px; color: var(--parchment-50); background: var(--forest-700); outline: none; }
+  .fld input:focus { border-color: var(--gold-500); }
+  .fld .emoji { width: 84px; text-align: center; font-size: 18px; }
+  .frow { display: flex; gap: 12px; }
+  .mcat { display: flex; gap: 8px; }
+  .mcat button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 4px;
+    border: 1.5px solid var(--forest-600); background: var(--forest-700); border-radius: var(--radius-sm); cursor: pointer;
+    font-family: var(--font-body); font-size: 13px; font-weight: 600; color: var(--moss-300); }
+  .mcat button .dot { width: 9px; height: 9px; border-radius: 50%; }
+  .mcat button.on { border-color: var(--gold-500); background: var(--green-bg); color: var(--parchment-50); }
+  .ferr { color: #e0938c; font-size: 13px; font-weight: 600; min-height: 18px; }
+  .modal-foot { display: flex; gap: 10px; padding: 6px 20px 18px; }
+  .modal-foot .pbtn { margin-top: 0; }
+
+  .menu-btn { display: none; position: absolute; top: 14px; left: 14px; z-index: 55; width: 42px; height: 42px; border: none;
+    border-radius: var(--radius-sm); cursor: pointer; background: var(--forest-800); color: var(--parchment-50); font-size: 20px;
+    box-shadow: var(--shadow-md); align-items: center; justify-content: center; }
+  @media (max-width: 760px) {
+    .side { position: absolute; z-index: 50; height: 100%; transform: translateX(-100%); transition: transform .3s; }
+    .side.open { transform: translateX(0); }
+    .menu-btn { display: flex; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <aside class="side">
+    <div class="side-scroll">
+      <div class="brand">
+        <img src="../assets/logo.png" alt="HodowlaRP">
+        <div>
+          <b>🗺️ HodowlaRP</b>
+          <small>mapa miasta</small>
+        </div>
+      </div>
+
+      <div class="search">
+        <span class="ico">🔍</span>
+        <input id="search" placeholder="Szukaj miejsca po nazwie…" autocomplete="off">
+      </div>
+
+      <div class="eyebrow">Edycja mapy</div>
+      <button class="tool-btn" id="addBtn"><span class="ti">📍</span><span class="lbl">Dodaj znacznik</span></button>
+      <button class="tool-btn del" id="clearBtn" disabled><span class="ti">🗑️</span><span class="lbl">Wyczyść znaczniki</span></button>
+      <div class="tool-hint">Włącz tryb i kliknij miejsce na mapie, aby dodać znacznik (zapis w przeglądarce). Znaczniki możesz przeciągać, edytować i usuwać.</div>
+
+      <div class="eyebrow">Kategorie</div>
+      <div class="chips" id="chips"></div>
+
+      <div class="eyebrow">Podsumowanie</div>
+      <div class="statgrid" id="stats"></div>
+
+      <div class="eyebrow">Dzielnice HodowlaRP</div>
+      <div class="legend" id="legend"></div>
+    </div>
+
+    <div class="side-foot">
+      <span>🌲 <a href="../index.html">← Wiki dzielnicy</a></span>
+      <span>🗺️ <a href="../mapa/index.html">Mapa działek Sosen Dolnych</a></span>
+      <span>🌐 <a href="https://hodowlarp.pl" target="_blank" rel="noopener">hodowlarp.pl</a></span>
+    </div>
+  </aside>
+
+  <div class="stage">
+    <button class="menu-btn" id="menuBtn" title="Menu" aria-label="Otwórz panel boczny">☰</button>
+    <div class="viewport" id="viewport">
+      <div class="content" id="content">
+        <img src="miasto.png" alt="Mapa serwera HodowlaRP" id="terrain" width="942" height="1229" draggable="false">
+        <div id="markers"></div>
+      </div>
+    </div>
+
+    <div class="zoom">
+      <button id="zin" title="Przybliż">+</button>
+      <button id="zout" title="Oddal">−</button>
+      <button id="zreset" class="r" title="Dopasuj">⤢</button>
+    </div>
+
+    <div class="hint">Przeciągnij aby przesunąć · <kbd>scroll</kbd> zoom · kliknij znacznik</div>
+
+    <div class="panel" id="panel">
+      <div class="panel-head">
+        <button class="close" id="panelClose">×</button>
+        <div class="cat" id="pCat"><span class="dot"></span><span class="t">—</span></div>
+        <h2 id="pTitle">—</h2>
+      </div>
+      <div class="panel-body" id="panelBody"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h3 id="modalTitle">Nowy znacznik</h3>
+      <button class="close" id="modalClose" aria-label="Zamknij">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="frow">
+        <label class="fld" style="flex:1"><span>Nazwa</span>
+          <input id="fName" type="text" placeholder="np. Ratusz, Stadion, Sosny Dolne" autocomplete="off"></label>
+        <label class="fld"><span>Emoji</span>
+          <input id="fEmoji" class="emoji" type="text" maxlength="4" placeholder="📍"></label>
+      </div>
+      <div class="fld"><span>Kategoria</span>
+        <div class="mcat" id="mcat">
+          <button data-v="dzielnica" type="button"><span class="dot"></span>Dzielnica</button>
+          <button data-v="instytucja" type="button"><span class="dot"></span>Instytucja</button>
+          <button data-v="punkt" type="button"><span class="dot"></span>Punkt</button>
+        </div>
+      </div>
+      <label class="fld"><span>Opis (opcjonalnie)</span>
+        <input id="fNote" type="text" placeholder="krótki opis miejsca" autocomplete="off"></label>
+      <div class="ferr" id="fErr"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="pbtn ghost" id="modalCancel">Anuluj</button>
+      <button class="pbtn gold" id="modalSave">Zapisz znacznik</button>
+    </div>
+  </div>
+</div>
+
+<div class="tip" id="tip"></div>
+
+<script>
+// ============================================================
+//  CATEGORIES
+// ============================================================
+const CAT = {
+  dzielnica:  { label: 'Dzielnica',  color: '#3fc168', emoji: '🏙️' },
+  instytucja: { label: 'Instytucja', color: '#3f78a8', emoji: '🏛️' },
+  punkt:      { label: 'Punkt',      color: '#e0392b', emoji: '📍' },
+};
+
+const DISTRICTS = [
+  ['Sosny Górne', '#4a7fd6'], ['Sosny Dolne', '#e0392b', '../mapa/index.html'], ['Zalesie', '#2bc4d6'],
+  ['Centrum', '#3fae4a'], ['Stare Miasto', '#f2d024'], ['Nadbrzeże', '#8b5cc4'],
+  ['Kwitnącej Wiśni', '#e88fb8'], ['Bielany', '#e8821f'], ['Zielone Wzgórza', '#e8459b'],
+  ['Mokotów', '#8a2520'], ['Wydminy', '#b5611f'], ['Zagłębie', '#9ed020'],
+];
+
+// Pusta — znaczniki (dzielnice, instytucje, punkty) dodajesz ręcznie: „📍 Dodaj znacznik".
+const SEED = [];
+
+const MAP_W = 942, MAP_H = 1229;
+const LS_KEY = 'hodowlarp_city_markers_v1';
+
+let MARKERS = [];
+(function initData(){
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw) { MARKERS = JSON.parse(raw); }
+    else { MARKERS = SEED.map(m => ({ ...m })); persist(); }
+  } catch (e) { MARKERS = SEED.map(m => ({ ...m })); }
+})();
+
+// ============================================================
+//  RENDER
+// ============================================================
+const elMarkers = document.getElementById('markers');
+const markerEls = {};
+
+function renderMarker(m) {
+  let el = markerEls[m.id];
+  if (!el) { el = document.createElement('div'); elMarkers.appendChild(el); markerEls[m.id] = el; }
+  el.className = 'cmarker';
+  el.style.cssText = `left:${m.x}px;top:${m.y}px;--pc:${CAT[m.cat].color}`;
+  el.dataset.id = m.id;
+  el.innerHTML = `<div class="pin"><em>${m.emoji || CAT[m.cat].emoji}</em></div><div class="cap">${escapeHtml(m.name)}</div>`;
+  return el;
+}
+function escapeHtml(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function renderAll(){ elMarkers.innerHTML=''; for (const k in markerEls) delete markerEls[k]; for (const m of MARKERS) renderMarker(m); }
+renderAll();
+
+// ============================================================
+//  ZOOM / PAN
+// ============================================================
+const viewport = document.getElementById('viewport');
+const content = document.getElementById('content');
+let scale = 1, tx = 0, ty = 0, fitScale = 1;
+const MINF = 0.6, MAX = 6;
+
+function apply() { content.style.transform = `translate(${tx}px,${ty}px) scale(${scale})`; }
+function clampScale(s) { return Math.max(fitScale * MINF, Math.min(MAX, s)); }
+function fit() {
+  const r = viewport.getBoundingClientRect(); const pad = 40;
+  fitScale = Math.min((r.width - pad) / MAP_W, (r.height - pad) / MAP_H);
+  scale = fitScale; tx = (r.width - MAP_W * scale) / 2; ty = (r.height - MAP_H * scale) / 2; apply();
+}
+function zoomAt(cx, cy, factor) {
+  const ns = clampScale(scale * factor); if (ns === scale) return;
+  tx = cx - (cx - tx) * (ns / scale); ty = cy - (cy - ty) * (ns / scale); scale = ns; apply();
+}
+viewport.addEventListener('wheel', (e) => {
+  e.preventDefault(); const r = viewport.getBoundingClientRect();
+  zoomAt(e.clientX - r.left, e.clientY - r.top, e.deltaY < 0 ? 1.12 : 1/1.12);
+}, { passive: false });
+
+// drag to pan / drag markers
+let dragging = false, sx = 0, sy = 0, stx = 0, sty = 0, moved = 0;
+let mDrag = null, mMoved = 0;
+viewport.addEventListener('pointerdown', (e) => {
+  const mk = e.target.closest('.cmarker');
+  if (mk && !addMode) { // start marker drag candidate
+    mDrag = MARKERS.find(x => x.id == mk.dataset.id); mMoved = 0;
+    sx = e.clientX; sy = e.clientY; viewport.setPointerCapture(e.pointerId); hideTip(); return;
+  }
+  if (addMode) { return; } // click handled on pointerup
+  dragging = true; moved = 0; sx = e.clientX; sy = e.clientY; stx = tx; sty = ty;
+  viewport.classList.add('drag'); viewport.setPointerCapture(e.pointerId);
+});
+viewport.addEventListener('pointermove', (e) => {
+  if (mDrag) {
+    const dx = e.clientX - sx, dy = e.clientY - sy; mMoved = Math.max(mMoved, Math.abs(dx)+Math.abs(dy));
+    if (mMoved > 4) { mDrag.x = Math.round(mDrag.x + dx/scale); mDrag.y = Math.round(mDrag.y + dy/scale); sx = e.clientX; sy = e.clientY; renderMarker(mDrag); }
+    return;
+  }
+  if (!dragging) return;
+  const dx = e.clientX - sx, dy = e.clientY - sy; moved = Math.max(moved, Math.abs(dx)+Math.abs(dy));
+  tx = stx + dx; ty = sty + dy; apply();
+});
+viewport.addEventListener('pointerup', (e) => {
+  if (mDrag) { if (mMoved > 4) { persist(); } else { openPanel(mDrag); } mDrag = null; return; }
+  if (addMode) { placeAt(e.clientX, e.clientY); return; }
+  dragging = false; viewport.classList.remove('drag');
+});
+
+document.getElementById('zin').onclick = () => { const r = viewport.getBoundingClientRect(); zoomAt(r.width/2, r.height/2, 1.35); };
+document.getElementById('zout').onclick = () => { const r = viewport.getBoundingClientRect(); zoomAt(r.width/2, r.height/2, 1/1.35); };
+document.getElementById('zreset').onclick = () => fit();
+
+function toContent(cx, cy){ const r = viewport.getBoundingClientRect(); return { x: (cx - r.left - tx)/scale, y: (cy - r.top - ty)/scale }; }
+
+// ============================================================
+//  TOOLTIP
+// ============================================================
+const tip = document.getElementById('tip');
+function showTip(m, cx, cy){
+  tip.innerHTML = `<b>${m.emoji || CAT[m.cat].emoji} ${escapeHtml(m.name)}</b><div class="tc">${CAT[m.cat].label}${m.note ? ' · ' + escapeHtml(m.note) : ''}</div>`;
+  tip.style.left = cx + 'px'; tip.style.top = cy + 'px'; tip.classList.add('show');
+}
+function hideTip(){ tip.classList.remove('show'); }
+elMarkers.addEventListener('pointermove', (e) => {
+  const el = e.target.closest('.cmarker'); if (!el || dragging || mDrag) return;
+  const m = MARKERS.find(x => x.id == el.dataset.id); if (m) showTip(m, e.clientX, e.clientY);
+});
+elMarkers.addEventListener('pointerleave', hideTip);
+
+// ============================================================
+//  PANEL
+// ============================================================
+const panel = document.getElementById('panel');
+let selected = null;
+function openPanel(m){
+  if (selected) markerEls[selected]?.classList.remove('sel');
+  selected = m.id; markerEls[m.id].classList.add('sel');
+  const c = CAT[m.cat];
+  const pc = document.getElementById('pCat');
+  pc.querySelector('.dot').style.background = c.color; pc.querySelector('.t').textContent = c.label;
+  document.getElementById('pTitle').innerHTML = `<span>${m.emoji || c.emoji}</span> ${escapeHtml(m.name)}`;
+  let html = '';
+  if (m.note) html += `<div class="pnote">${escapeHtml(m.note)}</div>`;
+  html += `<div class="kv"><span class="k">Kategoria</span><span class="v">${c.label}</span></div>`;
+  html += `<div class="kv"><span class="k">Współrzędne</span><span class="v mono">${m.x}, ${m.y}</span></div>`;
+  if (m.link) html += `<a class="pbtn gold" href="${m.link}">🗺️ Otwórz mapę dzielnicy</a>`;
+  html += `<div class="prow"><button class="pbtn ghost" id="pEdit">✏️ Edytuj</button><button class="pbtn danger" id="pDelete">🗑️ Usuń</button></div>`;
+  document.getElementById('panelBody').innerHTML = html;
+  document.getElementById('pEdit').onclick = () => { editingId = m.id; openModal(m); };
+  document.getElementById('pDelete').onclick = () => { if (confirm('Usunąć znacznik „' + m.name + '”?')) deleteMarker(m); };
+  panel.classList.add('open');
+}
+function closePanel(){ panel.classList.remove('open'); if (selected){ markerEls[selected]?.classList.remove('sel'); selected = null; } }
+document.getElementById('panelClose').onclick = closePanel;
+viewport.addEventListener('click', (e) => { if (moved > 6) return; if (!e.target.closest('.cmarker') && !addMode) closePanel(); });
+
+// ============================================================
+//  FILTER + STATS + LEGEND
+// ============================================================
+let filter = 'all';
+const chipsEl = document.getElementById('chips');
+function counts(){ const c = { dzielnica:0, instytucja:0, punkt:0 }; MARKERS.forEach(m => c[m.cat]++); return c; }
+function buildChips(){
+  const c = counts();
+  const defs = [ {k:'all',label:'Wszystkie',color:'var(--gold-500)',ct:MARKERS.length},
+    {k:'dzielnica',label:'Dzielnice',color:CAT.dzielnica.color,ct:c.dzielnica},
+    {k:'instytucja',label:'Instytucje',color:CAT.instytucja.color,ct:c.instytucja},
+    {k:'punkt',label:'Punkty',color:CAT.punkt.color,ct:c.punkt} ];
+  chipsEl.innerHTML = '';
+  defs.forEach(d => { const b = document.createElement('div'); b.className = 'chip' + (d.k===filter?' on':''); b.dataset.key = d.k;
+    b.innerHTML = `${d.k!=='all'?`<span class="dot" style="background:${d.color}"></span>`:''}${d.label} <span class="ct">${d.ct}</span>`;
+    b.onclick = () => setFilter(d.k); chipsEl.appendChild(b); });
+}
+function setFilter(k){ filter = k; document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c.dataset.key===k));
+  MARKERS.forEach(m => markerEls[m.id].classList.toggle('dim', k!=='all' && m.cat!==k)); }
+
+const statsEl = document.getElementById('stats');
+function buildStats(){ const c = counts();
+  statsEl.innerHTML = '';
+  [['Dzielnice',c.dzielnica,CAT.dzielnica.color],['Instytucje',c.instytucja,CAT.instytucja.color],['Punkty',c.punkt,CAT.punkt.color],['Łącznie',MARKERS.length,'var(--gold-500)']]
+    .forEach(([l,n,col]) => { const d = document.createElement('div'); d.className='stat'; d.innerHTML = `<div class="n" style="color:${col}">${n}</div><div class="l">${l}</div>`; statsEl.appendChild(d); });
+}
+
+const legendEl = document.getElementById('legend');
+DISTRICTS.forEach(([name,color,link]) => {
+  const row = document.createElement(link ? 'a' : 'div');
+  row.className = 'leg-row' + (link ? ' here' : '');
+  if (link) row.href = link;
+  row.innerHTML = `<span class="sw" style="background:${color}"></span> ${name}${link ? '<span class="go">→ działki</span>' : ''}`;
+  legendEl.appendChild(row);
+});
+
+function refresh(){ buildChips(); buildStats(); setFilter(filter); updateClearBtn(); }
+refresh();
+
+// ============================================================
+//  SEARCH
+// ============================================================
+const searchEl = document.getElementById('search');
+searchEl.addEventListener('input', () => {
+  const q = searchEl.value.trim().toLowerCase();
+  MARKERS.forEach(m => markerEls[m.id].classList.remove('hit'));
+  if (!q) { setFilter(filter); return; }
+  MARKERS.forEach(m => markerEls[m.id].classList.toggle('dim', !m.name.toLowerCase().includes(q)));
+});
+searchEl.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter') return; const q = searchEl.value.trim().toLowerCase();
+  const m = MARKERS.find(x => x.name.toLowerCase().includes(q)); if (m) flyTo(m);
+});
+function flyTo(m){
+  const r = viewport.getBoundingClientRect(); scale = clampScale(2.2);
+  tx = r.width/2 - m.x*scale; ty = r.height/2 - m.y*scale; apply();
+  markerEls[m.id].classList.add('hit'); openPanel(m); setTimeout(() => markerEls[m.id].classList.remove('hit'), 2400);
+}
+
+// ============================================================
+//  ADD / EDIT / DELETE
+// ============================================================
+let addMode = false, editingId = null, modalCat = 'instytucja', pendingXY = null;
+const addBtn = document.getElementById('addBtn');
+function setAddMode(on){ addMode = on; addBtn.classList.toggle('on', on); viewport.classList.toggle('add', on); addBtn.querySelector('.lbl').textContent = on ? 'Anuluj dodawanie' : 'Dodaj znacznik'; }
+addBtn.onclick = () => setAddMode(!addMode);
+
+function placeAt(cx, cy){ const p = toContent(cx, cy); if (p.x<0||p.y<0||p.x>MAP_W||p.y>MAP_H) { setAddMode(false); return; }
+  pendingXY = { x: Math.round(p.x), y: Math.round(p.y) }; editingId = null; setAddMode(false); openModal(null); }
+
+const modalBackdrop = document.getElementById('modalBackdrop');
+function setModalCat(v){ modalCat = v; document.querySelectorAll('#mcat button').forEach(b => b.classList.toggle('on', b.dataset.v===v));
+  const em = document.getElementById('fEmoji'); if (!em.value || Object.values(CAT).some(c => c.emoji===em.value)) em.value = CAT[v].emoji; }
+document.querySelectorAll('#mcat button').forEach(b => { b.querySelector('.dot').style.background = CAT[b.dataset.v].color; b.onclick = () => setModalCat(b.dataset.v); });
+
+function openModal(m){
+  document.getElementById('modalTitle').textContent = m ? 'Edytuj znacznik' : 'Nowy znacznik';
+  document.getElementById('fName').value = m ? m.name : '';
+  document.getElementById('fEmoji').value = m ? (m.emoji || '') : CAT[modalCat].emoji;
+  document.getElementById('fNote').value = m ? (m.note || '') : '';
+  setModalCat(m ? m.cat : 'instytucja');
+  document.getElementById('fErr').textContent = '';
+  modalBackdrop.classList.add('open');
+  setTimeout(() => document.getElementById('fName').focus(), 40);
+}
+function closeModal(){ modalBackdrop.classList.remove('open'); editingId = null; pendingXY = null; }
+document.getElementById('modalClose').onclick = closeModal;
+document.getElementById('modalCancel').onclick = closeModal;
+modalBackdrop.addEventListener('click', e => { if (e.target === modalBackdrop) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && modalBackdrop.classList.contains('open')) closeModal(); });
+
+function nextId(){ let mx = 0; MARKERS.forEach(m => { if (+m.id > mx) mx = +m.id; }); return mx + 1; }
+function saveModal(){
+  const name = document.getElementById('fName').value.trim();
+  const emoji = document.getElementById('fEmoji').value.trim() || CAT[modalCat].emoji;
+  const note = document.getElementById('fNote').value.trim();
+  const err = document.getElementById('fErr');
+  if (!name) { err.textContent = 'Podaj nazwę miejsca.'; return; }
+  let target;
+  if (editingId != null) {
+    const m = MARKERS.find(x => x.id == editingId); Object.assign(m, { name, emoji, note, cat: modalCat }); renderMarker(m); target = m;
+  } else {
+    const m = { id: nextId(), x: pendingXY.x, y: pendingXY.y, name, emoji, note, cat: modalCat }; MARKERS.push(m); renderMarker(m); target = m;
+  }
+  editingId = null; pendingXY = null; closeModal(); persist(); refresh(); if (target) openPanel(target);
+}
+document.getElementById('modalSave').onclick = saveModal;
+document.getElementById('fName').addEventListener('keydown', e => { if (e.key === 'Enter') saveModal(); });
+document.getElementById('fNote').addEventListener('keydown', e => { if (e.key === 'Enter') saveModal(); });
+
+function deleteMarker(m){ markerEls[m.id]?.remove(); delete markerEls[m.id]; const i = MARKERS.indexOf(m); if (i>=0) MARKERS.splice(i,1); closePanel(); persist(); refresh(); }
+
+const clearBtn = document.getElementById('clearBtn');
+function updateClearBtn(){ const cb = document.getElementById('clearBtn'); if (!cb) return; cb.disabled = MARKERS.length === 0; cb.querySelector('.lbl').textContent = MARKERS.length ? `Wyczyść znaczniki (${MARKERS.length})` : 'Wyczyść znaczniki'; }
+clearBtn.onclick = () => { if (!MARKERS.length) return; if (!confirm(`Usunąć wszystkie znaczniki (${MARKERS.length})? Możesz je przywrócić odświeżając bez zapisu — ale zapis nadpisze.`)) return;
+  MARKERS.slice().forEach(m => { markerEls[m.id]?.remove(); delete markerEls[m.id]; }); MARKERS = []; closePanel(); persist(); refresh(); };
+
+function persist(){ try { localStorage.setItem(LS_KEY, JSON.stringify(MARKERS)); } catch (e) {} }
+
+// ============================================================
+//  MOBILE + INIT
+// ============================================================
+const sideEl = document.querySelector('.side');
+document.getElementById('menuBtn').onclick = (e) => { e.stopPropagation(); sideEl.classList.toggle('open'); };
+viewport.addEventListener('pointerdown', () => sideEl.classList.remove('open'));
+
+const terrainImg = document.getElementById('terrain');
+if (terrainImg.complete) fit(); else terrainImg.onload = fit;
+window.addEventListener('resize', fit);
+</script>
+</body>
+</html>

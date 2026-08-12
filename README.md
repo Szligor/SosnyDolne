@@ -6,10 +6,13 @@ Dokumentacja projektu dzielnicy **Sosny Dolne** na serwerze Minecraft **HodowlaR
 
 | | |
 |---|---|
-| **Serwer Minecraft** | hodowlarp.pl |
+| **Serwer Minecraft** | hodowlarp.pl (Roleplay survival z ekonomią) |
 | **Prezydent dzielnicy** | @wydereczka<3 |
 | **Przedstawiciel** | *(wybory wkrótce)* |
-| **Główny Discord HodowlaRP** | [discord.gg/aHfg6GNy](https://discord.gg/aHfg6GNy) |
+| **Discord dzielnicy** | [discord.gg/6fmHEnRgTW](https://discord.gg/6fmHEnRgTW) |
+| **Główny Discord HodowlaRP** | [discord.gg/AcQf5sy3Ek](https://discord.gg/AcQf5sy3Ek) |
+
+> ℹ️ Realia serwera-matki (świat, waluta $, praca, rangi, mechaniki) opisuje [🌍 O serwerze HodowlaRP](docs/00-o-hodowlarp.md) — jedno źródło prawdy.
 
 ## Czym jest ten projekt
 
@@ -19,6 +22,7 @@ Sosny Dolne to dzielnica RP z własną infrastrukturą cyfrową — osobnym serw
 
 | Sekcja | Co znajdziesz |
 |---|---|
+| [🌍 O serwerze HodowlaRP](docs/00-o-hodowlarp.md) | Realia serwera-matki: świat, ekonomia, praca, waluta, rangi, mechaniki |
 | [📂 Struktura serwera](docs/01-struktura-serwera.md) | 6 kategorii, 20 kanałów, typy (tekstowy/głosowy/forum/ogłoszenia/podium) |
 | [🎭 Role i uprawnienia](docs/02-role-i-uprawnienia.md) | Hierarchia ról, tabele uprawnień per kategoria |
 | [✅ Onboarding i weryfikacja](docs/03-onboarding-i-weryfikacja.md) | Community Server, wniosek o dołączenie, proces weryfikacji |

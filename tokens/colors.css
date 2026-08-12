@@ -1,0 +1,107 @@
+/* ============================================================
+   SOSNY DOLNE — COLOR TOKENS
+   HodowlaRP.pl look: near-black background, dark slate surfaces,
+   one bright green accent (#3fc168), near-white text.
+   Semantic names kept stable so consumers (map, cards) inherit.
+   ============================================================ */
+:root {
+  /* --- "Forest" ramp — repurposed as dark slate surfaces --- */
+  --forest-900: #0a0b0e;  /* page background */
+  --forest-800: #14161c;  /* panels / sidebar */
+  --forest-700: #1e2029;  /* raised surface */
+  --forest-600: #262a34;  /* hover surface */
+
+  /* --- "Moss" — green secondary --- */
+  --moss-600: #2b8f4b;
+  --moss-500: #3fc168;
+  --moss-400: #5cc47d;
+  --moss-300: #8fd6a5;
+
+  /* --- "Gold" — repurposed as the green accent/wayfinding --- */
+  --gold-700: #227a3d;
+  --gold-600: #35a85a;
+  --gold-500: #3fc168;
+  --gold-300: #7dd99a;
+  --gold-100: #16241b;
+
+  /* --- Bark (warm brown, kept for legacy use) --- */
+  --bark-700: #4a3018;
+  --bark-500: #6b4226;
+  --bark-400: #8a5a36;
+
+  /* --- Parchment — repurposed as light-on-dark neutrals --- */
+  --parchment-50:  #f6f8f8;
+  --parchment-100: #d7dde3;
+  --parchment-200: rgba(255,255,255,.14);
+  --parchment-300: rgba(255,255,255,.22);
+
+  /* --- Ink (dark text — for use on light surfaces) --- */
+  --ink-900: #f6f8f8;
+  --ink-700: #d7dde3;
+  --ink-600: #8b95a1;
+  --ink-400: #5c6572;
+
+  /* --- Sky (accents, used sparingly) --- */
+  --sky-300: #8fbde0;
+  --sky-200: #b8d6ee;
+
+  /* ----------------------------------------------------------
+     SEMANTIC ALIASES
+     ---------------------------------------------------------- */
+  --surface-page:    var(--forest-900);
+  --surface-card:    var(--forest-800);
+  --surface-sunken:  var(--forest-700);
+  --surface-raised:  var(--forest-600);
+  --surface-sidebar: var(--forest-800);
+  --surface-code:    #06070a;
+  --surface-table-head: var(--gold-500);
+
+  --text-heading:  #f6f8f8;
+  --text-body:     #d7dde3;
+  --text-muted:    #8b95a1;
+  --text-faint:    #5c6572;
+  --text-onforest: #f6f8f8;
+  --text-onforest-muted: #8b95a1;
+
+  --accent:        var(--gold-500);
+  --accent-strong: var(--gold-600);
+  --accent-soft:   var(--gold-300);
+
+  --link:          var(--gold-500);
+  --link-underline: var(--gold-600);
+  --link-hover:    var(--gold-300);
+
+  --border-default: rgba(255,255,255,.08);
+  --border-strong:  rgba(255,255,255,.14);
+  --border-accent:  var(--gold-500);
+
+  /* Focus ring */
+  --ring: color-mix(in oklch, var(--gold-500) 70%, transparent);
+
+  /* ----------------------------------------------------------
+     SEMANTIC STATUS COLORS (badges, callouts, tags)
+     Tuned for dark surfaces.
+     ---------------------------------------------------------- */
+  --green-bg: rgba(63,193,104,.15);  --green-fg: #8fd6a5;  --green-line: var(--moss-500);
+  --red-bg:   rgba(224,57,43,.16);   --red-fg:   #f0928b;  --red-line:   #e0392b;
+  --gold-bg:  rgba(63,193,104,.15);  --gold-fg:  #7dd99a;  --gold-line:  var(--gold-500);
+  --blue-bg:  rgba(63,120,168,.18);  --blue-fg:  #8fbde0;  --blue-line:  #3f78a8;
+  --gray-bg:  rgba(255,255,255,.08); --gray-fg:  #8b95a1;  --gray-line:  #5c6572;
+
+  /* ----------------------------------------------------------
+     HODOWLA RP — DISTRICT MAP COLORS
+     Plot-boundary colors from the official server legend.
+     ---------------------------------------------------------- */
+  --district-sosny-gorne:     #4a7fd6; /* Sosny Górne — blue */
+  --district-sosny-dolne:     #e0392b; /* Sosny Dolne — red (this district) */
+  --district-zalesie:         #2bc4d6; /* Zalesie — cyan */
+  --district-centrum:         #3fae4a; /* Centrum — green */
+  --district-stare-miasto:    #f2d024; /* Stare Miasto — yellow */
+  --district-nadbrzeze:       #8b5cc4; /* Nadbrzeże — purple */
+  --district-kwitnacej-wisni: #e88fb8; /* Kwitnącej Wiśni — pink */
+  --district-bielany:         #e8821f; /* Bielany — orange */
+  --district-zielone-wzgorza: #e8459b; /* Zielone Wzgórza — magenta */
+  --district-mokotow:         #8a2520; /* Mokotów — maroon */
+  --district-wydminy:         #b5611f; /* Wydminy — brown */
+  --district-zaglebie:        #9ed020; /* Zagłębie — lime */
+}
