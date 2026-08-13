@@ -1,19 +1,31 @@
 # 🎭 Role i uprawnienia
 
+Dzielnica działa na **czterech rolach**. Prosta drabinka w zupełności wystarcza przy ~44 mieszkańcach — bez dodatkowych ról (Straż, Przedsiębiorca, Inwestor itp.).
+
 ## Hierarchia ról
 
-Role muszą być w tej kolejności na liście (od góry do dołu w Ustawienia → Role):
+Role muszą być w tej kolejności na liście (Ustawienia → Role, od góry do dołu). **Rola wyżej ma władzę nad rolami niżej** — może je moderować i nadawać.
 
 | Rola | Kolor | Wyświetlaj oddzielnie | Uprawnienia bazowe |
 |---|---|---|---|
-| 👑 Prezydent | Złoty `#F1C40F` | Tak | Administrator |
-| 🟠 Przedstawiciel | Pomarańczowy `#E67E22` | Tak | — |
-| 🔵 Mieszkaniec | Niebieski `#3498DB` | Tak | — |
-| ⚪ Gość | Szary `#95A5A6` | Nie | — |
+| 🟡 Reprezentant | Żółty `#FFD700` | Tak | Administrator (najwyższa władza — @wydereczka<3) |
+| 🔴 Przedstawiciel | Czerwony `#E74C3C` | Tak | Zarządzanie wiadomościami + Wzmianka @everyone + dostęp do kategorii WŁADZE |
+| 🔵 Mieszkaniec | Niebieski `#3498DB` | Tak | Pisanie w kanałach publicznych, wejście na kanały głosowe |
+| ⚪ Gość | Szary `#95A5A6` | Nie | Na razie bez zmian — patrz uwaga niżej |
 
-> ⚠️ Rola **MEE6** musi być wyżej niż Mieszkaniec i Gość na liście — inaczej bot nie może nadawać tych ról.
+> ⚠️ Rola **🤖 Carl-bot** musi stać **pod Reprezentantem, a nad Mieszkańcem i Gościem** — inaczej bot nie zdoła nadawać tych ról.
 
-Dodatkowo role nagród za aktywność (system XP MEE6) — patrz [Konfiguracja MEE6](04-konfiguracja-mee6.md#levels-xp).
+**Docelowa kolejność listy ról:**
+```
+🟡 Reprezentant     ← najwyżej
+🤖 Carl-bot         ← nad rolami, które nadaje
+🔴 Przedstawiciel
+🔵 Mieszkaniec
+⚪ Gość
+@everyone           ← zawsze na dole (systemowo)
+```
+
+> 🚧 **Gość / nowi członkowie — do ustalenia później.** Sposób wpuszczania nowych osób (co widzi Gość i jak przechodzi weryfikację na Mieszkańca) jest w V3 świadomie odłożony do osobnej decyzji (zob. [Onboarding](03-onboarding-i-weryfikacja.md)).
 
 ## Jak działają uprawnienia Discorda
 
@@ -23,76 +35,55 @@ Dodatkowo role nagród za aktywność (system XP MEE6) — patrz [Konfiguracja M
 | ❌ | Odmów | Rola NIE MA tego uprawnienia — **odmowa zawsze wygrywa**, nawet jeśli inna rola zezwala |
 | ➖ | Neutralne | Brak zmiany — dziedziczy z wyższej roli lub ustawień serwera |
 
-**Złota zasada:** zacznij od `@everyone` ❌, potem dodawaj role z ✅ żeby odblokować. Nigdy odwrotnie.
-
-**Druga zasada:** ustaw uprawnienia na poziomie **kategorii** — kanały wewnątrz dziedziczą automatycznie. Nadpisuj indywidualnie tylko tam, gdzie jeden kanał różni się od reszty kategorii.
+**Złota zasada:** ustawiaj uprawnienia na poziomie **kategorii** — kanały wewnątrz dziedziczą je automatycznie. Nadpisuj indywidualnie tylko tam, gdzie jeden kanał różni się od reszty.
 
 > ❌ Nigdy nie nadawaj uprawnień bezpośrednio użytkownikom — zawsze przez role.
+> 💡 Osobom z rolą **Przedstawiciel** nadawaj **też** rolę Mieszkaniec — dzięki temu mają dostęp do kategorii, w których Przedstawiciel nie jest wpisany osobno (ŻYCIE DZIELNICY, TARGOWISKO, GŁOSOWE).
 
-## Uprawnienia per kategoria
+## Macierz uprawnień per kategoria
 
-### 📋 Informacje
+Legenda: ✅ widzi i pisze · 👁 tylko czyta · 💬 może otworzyć zgłoszenie/post · ❌ nie widzi · ⚙ administrator (wszystko).
 
-| Rola | Wyświetl kanał | Wyślij wiadomość |
+| Kategoria / kanał | Mieszkaniec | Przedstawiciel | Reprezentant |
+|---|:---:|:---:|:---:|
+| **📊 SPIS DZIELNICY** *(liczniki, odczyt)* | 👁 | 👁 | ⚙ |
+| **🌲 WITAJ W SOSNACH** — przewodnik · ogłoszenia | 👁 | ✅ | ⚙ |
+| **🌳 ŻYCIE DZIELNICY** — ogólny · screeny · luźne-rozmowy | ✅ | ✅ | ⚙ |
+| **🏠 MIESZKAŃCY I DZIAŁKI** — lista-mieszkańców | ✅ | ✅ | ⚙ |
+| 🗺️ nieruchomości · 🗺️ mapa | 👁 | ✅ | ⚙ |
+| 🏗️ projekty-budowlane · ❓ pytania-i-pomoc | ✅ | ✅ | ⚙ |
+| **🏪 TARGOWISKO** — handel · giełda-pracy | ✅ | ✅ | ⚙ |
+| **🏛️ RATUSZ** — głosowania | 👁 + głos w ankiecie | ✅ tworzy ankiety | ⚙ |
+| 🎫 zgłoszenia | 💬 zgłoszenie | ✅ | ⚙ |
+| **🔒 WŁADZE** — gabinet | ❌ | ✅ | ⚙ |
+| **🔊 GŁOSOWE** — Pogaduchy | ✅ | ✅ | ⚙ |
+| 🎙️ Zebrania | 🔊 dołącza | ⚙ prowadzi (wycisza) | ⚙ |
+
+**Dwie proste zasady do zapamiętania:**
+1. **Rejestry pisze tylko władza, reszta czyta** — dotyczy `ogłoszenia`, `nieruchomości` i `mapa`.
+2. **W `głosowania` mieszkańcy tylko głosują** (reagują na ankiety); ankiety tworzy Przedstawiciel.
+
+> Reprezentant ma uprawnienie **Administrator** — widzi i pisze wszędzie, nie trzeba mu nic ustawiać ręcznie.
+
+## Wyjątki na pojedynczych kanałach
+
+Najpierw zsynchronizuj kanał z kategorią, potem nadpisz te wyjątki (*Edytuj kanał → Uprawnienia*):
+
+| Kanał | Rola | Nadpisanie |
 |---|---|---|
-| @everyone | ✅ | ❌ |
-| Mieszkaniec | ➖ | ❌ |
-| Przedstawiciel | ➖ | ✅ |
-| Prezydent | ➖ | ✅ |
-
-### 💬 Ogólne / 🛒 Handel / 🏛️ Polityka (bazowo)
-
-| Rola | Wyświetl kanał | Wyślij wiadomość |
-|---|---|---|
-| @everyone | ❌ | ❌ |
-| Gość | ❌ | ❌ |
-| Mieszkaniec | ✅ | ✅ |
-
-### Nadpisania indywidualne — Polityka
-
-| Kanał | Rola | Wyślij wiadomość |
-|---|---|---|
-| rada-dzielnicy | Mieszkaniec | ❌ |
-| rada-dzielnicy | Prezydent | ✅ |
-| głosowania | Mieszkaniec | ❌ |
-| głosowania | Przedstawiciel | ✅ |
-
-### Nadpisania indywidualne — Budownictwo
-
-| Kanał | Rola | Wyślij wiadomość |
-|---|---|---|
-| wolne-działki | Mieszkaniec | ❌ |
-| wolne-działki | Prezydent | ✅ |
-| rejestr-nieruchomości | Mieszkaniec | ❌ |
-| rejestr-nieruchomości | Prezydent | ✅ |
-| projekty-budowlane | Mieszkaniec | ✅ (forum) |
-
-### 👥 Mieszkańcy
-
-| Kanał | Rola | Uprawnienie |
-|---|---|---|
-| pytania-i-pomoc | @everyone | ✅ Wyświetl + Twórz wątki |
-| lista-mieszkańców | Mieszkaniec | ✅ Twórz wątki |
-| Ogólny głosowy | Mieszkaniec | ✅ Dołącz |
-| Zebranie rady (Podium) | Mieszkaniec | ✅ Wyświetl / ❌ Mówca |
-| Zebranie rady (Podium) | Prezydent | ✅ Mówca |
-
-## Zaawansowane — kanał AFK i limity
-
-| Ustawienie | Wartość |
-|---|---|
-| Kanał AFK | 🔈 AFK |
-| Limit czasu AFK | 5 minut |
-| Limit użytkowników — Zebranie rady | 20 osób |
+| nieruchomości | Mieszkaniec | ❌ Wysyłanie wiadomości (rejestr prowadzi władza) |
+| mapa | Mieszkaniec | ❌ Wysyłanie wiadomości (tylko link do mapy + Rejestr Działek) |
+| ogłoszenia | @everyone | ❌ Wysyłanie wiadomości · Przedstawiciel ✅ |
+| głosowania | Mieszkaniec | ❌ Wysyłanie wiadomości + ✅ Dodawanie reakcji · Przedstawiciel ✅ |
+| Zebrania | Przedstawiciel | ✅ Wyciszanie członków (prowadzenie zebrań) |
 
 ## Pinezki
 
 | Kanał | Co przypiąć |
 |---|---|
-| witaj-w-dzielnicy | Wszystkie 4 wiadomości startowe |
-| linki-i-zasoby | Wiadomość z linkami |
-| wolne-działki | Aktualna lista działek |
-| rejestr-nieruchomości | Link do Notion |
+| przewodnik | Powitanie, zasady, opis 4 ról, mapa, linki Notion |
+| nieruchomości | Aktualna lista wolnych działek + link do Rejestru Działek |
+| mapa | Link do interaktywnej mapy działek i mapy miasta |
 
 ---
 **Następny krok:** [✅ Onboarding i weryfikacja →](03-onboarding-i-weryfikacja.md)

@@ -14,8 +14,8 @@
 - **🚪 Wprowadzenie mieszkańców**
   - [✅ Onboarding i weryfikacja](docs/03-onboarding-i-weryfikacja.md)
 
-- **🤖 Automatyzacja**
-  - [⚙️ Konfiguracja MEE6](docs/04-konfiguracja-mee6.md)
+- **🤖 Boty**
+  - [🤖 Boty i moderacja](docs/04-konfiguracja-mee6.md)
 
 - **✍️ Treści**
   - [📋 Treści na Discord](docs/05-tresci-discord.md)

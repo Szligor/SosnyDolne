@@ -8,7 +8,7 @@
 | 👥 Rejestr Mieszkańców | [app.notion.com/p/b2b55ec66b5d4709baf0b246cc73a2a7](https://app.notion.com/p/b2b55ec66b5d4709baf0b246cc73a2a7) |
 | 🗺️ Rejestr Działek | [app.notion.com/p/78fe98a27d194009a59d0664c4bc0203](https://app.notion.com/p/78fe98a27d194009a59d0664c4bc0203) |
 
-> 💡 Wklej te linki na kanały `#linki-i-zasoby` i `#rejestr-nieruchomości`.
+> 💡 Wklej te linki (przypięte) na kanał `#przewodnik`, a **Rejestr Działek** dodatkowo na `#nieruchomości`. Skróty w Carl-bocie: `!panel`, `!dzialki`, `!mieszkancy`.
 
 ## Rejestr Mieszkańców — kolumny
 
@@ -17,14 +17,14 @@
 | Nick Minecraft | Tytuł | Nazwa gracza na MC |
 | Discord Tag | Tekst | Tag Discord gracza |
 | Status | Select | ✅ Aktywny · 💤 Nieaktywny · 🚪 Były mieszkaniec · 👀 Gość |
-| Rola DC | Select | 👑 Prezydent · 🟠 Przedstawiciel · 🔵 Mieszkaniec · ⚪ Gość |
+| Rola DC | Select | 🟡 Reprezentant · 🔴 Przedstawiciel · 🔵 Mieszkaniec · ⚪ Gość |
 | Numer działki | Tekst | Która działka należy do gracza |
 | Zawód / Działalność | Tekst | Czym zajmuje się w dzielnicy |
 | Data dołączenia | Data | Kiedy dołączył |
 | Wkład w dzielnicę | Tekst | Opis wkładu w rozwój |
-| Notatki władz | Tekst | Prywatne — tylko dla Prezydenta |
+| Notatki władz | Tekst | Prywatne — tylko dla Reprezentanta |
 
-**Stan:** 1 wpis — @wydereczka<3 (Prezydent).
+**Stan:** 1 wpis — @wydereczka<3 (Reprezentant).
 
 ## Rejestr Działek — kolumny
 
@@ -41,9 +41,11 @@
 | Data zakupu | Data | Kiedy kupiona |
 | Notatki | Tekst | Dodatkowe uwagi władz |
 
-**Stan:** 7 działek — 5 wolnych, 1 zajęta (Prezydent, #01), 1 zarezerwowana publicznie (#07).
+**Stan:** 7 działek — 5 wolnych, 1 zajęta (Reprezentant, #01), 1 zarezerwowana publicznie (#07).
 
 > 🚧 **Do zrobienia:** uzupełnić prawdziwe numery działek i lokalizacje zgodnie z mapą dzielnicy — obecne dane są przykładowe.
+
+> 🗺️ [Interaktywna mapa działek](../mapa/index.html ':ignore') czyta wspólny plik `mapa/dzialki.json` (obecnie pusty — startuje jako czysty szablon). Działki nanosisz na mapie trybem „✏️ Narysuj działkę", eksportujesz przyciskiem „⬇️ Eksportuj JSON" i podmieniasz `mapa/dzialki.json` w repo — wtedy wszyscy mieszkańcy widzą te same działki.
 
 ## Widoki do dodania ręcznie
 

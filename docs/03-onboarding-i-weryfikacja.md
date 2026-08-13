@@ -1,106 +1,62 @@
 # ✅ Onboarding i weryfikacja
 
+> 🚧 **Stan V3:** pełna ścieżka weryfikacji **Gość → Mieszkaniec** (co dokładnie widzi Gość, jak awansuje) jest **świadomie odłożona do osobnej decyzji**. Poniżej opisany jest realny stan, który wdrażamy teraz: ustawienia Community, ekran powitalny i powitania Carl-bota. Sekcje oznaczone „do ustalenia" dopracujemy później.
+
 ## Community Server — ustawienia podstawowe
 
-`Ustawienia serwera → Włącz funkcje społeczności`
+`Ustawienia serwera → Włącz Community`, a w *Społeczność → Przegląd* ustaw:
 
 | Ustawienie | Wartość |
 |---|---|
-| Kanał z zasadami | `#witaj-w-dzielnicy` |
+| Kanał zasad | `#przewodnik` |
 | Kanał aktualizacji społeczności | `#ogłoszenia` |
-| Kanał powiadomień bezpieczeństwa | `#rada-dzielnicy` |
+| Poziom weryfikacji | Średni (wymaga zweryfikowanego e-maila — odsiewa boty) |
+| Statystyki (Insights) | Włączone |
 | Główny język serwera | Polski |
-| Weryfikacja e-mail | Włączona |
+
+**Kanał systemowy** (*Ustawienia serwera → Przegląd*) → `#przewodnik`.
+**Powiadomienia domyślne** → „Tylko @wzmianki" (żeby bot i ogłoszenia nie pingowały wszystkich).
 
 **Opis serwera:**
 ```
 🌲 Oficjalny serwer dzielnicy Sosny Dolne na serwerze Minecraft HodowlaRP.pl
 
 Zamieszkaj, zbuduj swoją działkę i działaj w naszej społeczności!
-Prezydent: @wydereczka | hodowlarp.pl
+Reprezentant: @wydereczka<3 | hodowlarp.pl
 ```
 
-## Sposób dołączania — Złóż wniosek
+## Ekran powitalny
 
-Wybrana opcja: **Złóż wniosek** (zamiast "Tylko zaproszeni").
-
-| | Tylko zaproszeni | Złóż wniosek ✅ |
-|---|---|---|
-| Weryfikacja nicku/działki | ❌ | ✅ |
-| Skalowalność | ❌ | ✅ |
-| Automatyczne pytania | ❌ | ✅ |
-| Wymaga ręcznej akceptacji | — | ✅ |
-
-`Ustawienia serwera → Bezpieczeństwo → Wymagania dołączenia → Złóż wniosek`
-
-## Wniosek o dołączenie — pytania
-
-| # | Pytanie | Typ | Cel |
-|---|---|---|---|
-| 1 | Jaki jest Twój nick na serwerze Minecraft HodowlaRP.pl? | Krótka odpowiedź | Weryfikacja gracza |
-| 2 | Czy posiadasz działkę w Sosnach Dolnych? Podaj numer. | Krótka odpowiedź | Weryfikacja w rejestrze działek |
-| 3 | W jaki sposób chcesz działać w dzielnicy? | Wybór | Przypisanie roli/kanałów |
-| 4 *(opcjonalne)* | Skąd wiesz o Sosnach Dolnych? | Długa odpowiedź | Wiarygodność kandydata |
-| 5 *(opcjonalne)* | Czy akceptujesz zasady dzielnicy? | Wybór | Potwierdzenie zapoznania się z zasadami |
-
-## Proces weryfikacji — pełny przepływ
-
-1. **Gracz składa wniosek** — wypełnia pytania, Discord blokuje dostęp do kanałów do akceptacji
-2. **Discord powiadamia Prezydenta** — wniosek w `Ustawienia serwera → Wnioski o członkostwo`
-3. **Prezydent weryfikuje w Notion** — sprawdza Rejestr Działek, czy podany numer istnieje i jest wolny
-4. **Gracz dostaje dostęp** — po akceptacji wchodzi jako rola Gość, bez kanałów
-5. **MEE6 wysyła Welcome DM** — instrukcja jak odebrać rolę Mieszkańca
-6. **Gracz klika reakcję 🌲** w `#witaj-w-dzielnicy` — MEE6 nadaje rolę Mieszkaniec
-7. **Prezydent dodaje wpis do Notion** — Rejestr Mieszkańców + zmiana statusu działki na 🔴 Zajęta
-8. **Gracz przedstawia się** na `#lista-mieszkańców`
-
-### Kiedy odrzucić wniosek
-
-| Sytuacja | Powód odrzucenia |
-|---|---|
-| Brak działki, brak planu zakupu | "Najpierw kup działkę na serwerze HodowlaRP.pl" |
-| Nick nie istnieje na serwerze | "Nie znaleźliśmy gracza o tym nicku" |
-| Nie zaakceptował zasad | Prośba o ponowne złożenie po zapoznaniu się z zasadami |
-| Znany troll/griefer | Odrzucenie bez szczegółowego uzasadnienia |
-
-> 💡 Discord pozwala dodać krótki powód odrzucenia widoczny dla kandydata w DM — zawsze go wpisuj.
-
-## Onboarding — zakładka Kanały domyślne
-
-Zaznacz jako domyślne (widoczne dla każdego nowego):
-
-- ✅ `#witaj-w-dzielnicy`
-- ✅ `#ogłoszenia`
-- ✅ `#wydarzenia`
-- ✅ `#linki-i-zasoby`
-- ✅ `#pytania-i-pomoc`
-
-## Onboarding — zakładka Pytania
-
-**Pytanie 1 — "Kim jesteś w Sosnach Dolnych?"** *(wybór jednej odpowiedzi)*
-
-| Odpowiedź | Rola |
-|---|---|
-| 🏠 Jestem mieszkańcem | Mieszkaniec |
-| 👀 Przyszedłem zobaczyć dzielnicę | Gość |
-| 🏗️ Chcę kupić działkę | Gość |
-
-**Pytanie 2 — "Czym chcesz się zajmować?"** *(wybór wielu, opcjonalne)*
-
-| Odpowiedź | Odblokowane kanały |
-|---|---|
-| 🛒 Handel i biznes | kategoria HANDEL |
-| 🏗️ Budownictwo i nieruchomości | kategoria BUDOWNICTWO |
-| 🏛️ Polityka i zarządzanie | kategoria POLITYKA |
-| 💬 Po prostu chcę mieszkać i gadać | #ogólny |
-
-## Onboarding — Ekran powitalny
+`Społeczność → Ekran powitalny` — krótki opis dzielnicy + do 5 wyróżnionych kanałów:
 
 | Pole | Treść |
 |---|---|
 | Nagłówek | Witaj w Sosnach Dolnych! 🌲 |
 | Podtytuł | Oficjalna dzielnica na serwerze HodowlaRP.pl — zamieszkaj, zbuduj, działaj! |
-| Polecane kanały | #witaj-w-dzielnicy, #ogłoszenia, #wolne-działki, #ogólny |
+| Polecane kanały | `#przewodnik` („Zacznij tutaj"), `#ogłoszenia` („Najnowsze ogłoszenia"), `#ogólny` („Przywitaj się") |
+
+## Powitania — Carl-bot
+
+Powitanie nowej osoby ustawiasz w Carl-bocie (zob. [Boty i moderacja](04-konfiguracja-mee6.md#carl-bot)):
+
+- **Wiadomość powitalna** na `#przewodnik`, np. *„Witaj {user} w Sosnach Dolnych! 🌲 Zacznij od zasad, potem zajrzyj na #ogólny."*
+- **Automatyczna rola przy wejściu** — na starcie `⚪ Gość` (docelowy przepływ Gość → Mieszkaniec: do ustalenia).
+
+## Masowe nadanie roli Mieszkaniec (reaction-role)
+
+Discord nie ma masowego przypisania ról. Gdy serwer już działa z ludźmi (albo przy migracji), najprościej użyć **reaction-role Carl-bota**:
+
+1. Wystaw w `#ogólny` post: *„Zareaguj ✅, żeby zachować dostęp do dzielnicy."*
+2. Podłącz reakcję ✅ → rola **🔵 Mieszkaniec** (tryb *Add and Remove*).
+3. Kto nie zareaguje w ciągu doby — nadaj rolę ręcznie.
+
+> ⚠️ Przy przebudowie serwera **najpierw** upewnij się, że wszyscy obecni mają rolę 🔵 Mieszkaniec, a **dopiero potem** ograniczaj dostęp na kategoriach — inaczej ludziom „znikną" kanały (zob. [Instrukcja wdrożenia → Migracja](07-instrukcja-wdrozenia.md)).
+
+## Do ustalenia (kolejna decyzja)
+
+- Co widzi **Gość** przed weryfikacją i które kanały są dla niego domyślne.
+- Jak Gość awansuje na **Mieszkańca** (samodzielna reakcja, akceptacja władz, weryfikacja nicku MC / numeru działki).
+- Czy włączać wbudowane **Wprowadzenie (Onboarding)** Discorda z pytaniami o zainteresowania.
 
 ---
-**Następny krok:** [⚙️ Konfiguracja MEE6 →](04-konfiguracja-mee6.md)
+**Następny krok:** [🤖 Boty i moderacja →](04-konfiguracja-mee6.md)

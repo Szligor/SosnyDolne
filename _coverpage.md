@@ -5,7 +5,7 @@
 > Oficjalna dokumentacja dzielnicy na serwerze Minecraft **HodowlaRP.pl**
 
 - 🧭 Struktura serwera, role i uprawnienia
-- 🤖 Konfiguracja MEE6, onboarding, weryfikacja
+- 🤖 Darmowe boty (Carl-bot, Ticket Tool), moderacja, onboarding
 - 🗂️ Rejestry Notion i treści gotowe do wklejenia
 
 [Zacznij tutaj](#/README)

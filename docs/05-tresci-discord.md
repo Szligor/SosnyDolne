@@ -1,30 +1,30 @@
 # 📋 Treści na Discord
 
-Gotowe wiadomości do skopiowania i wklejenia na serwer.
+Gotowe wiadomości do skopiowania i wklejenia na serwer. Wszystkie idą na `#przewodnik` (poza greetingiem Carl-bota).
 
-## #witaj-w-dzielnicy — Wiadomość 1: Nagłówek
+## #przewodnik — Wiadomość 1: Nagłówek
 
 ```
 ╔══════════════════════════════════╗
-         🌲  DOLNE SOSNY  🌲
+         🌲  SOSNY DOLNE  🌲
 ╚══════════════════════════════════╝
 
-Witaj w oficjalnym serwerze dzielnicy **Dolne Sosny**
+Witaj w oficjalnym serwerze dzielnicy **Sosny Dolne**
 na serwerze Minecraft **HodowlaRP.pl**!
 
-Dolne Sosny to tętniąca życiem dzielnica zamieszkana przez
+Sosny Dolne to tętniąca życiem dzielnica zamieszkana przez
 przedsiębiorczych graczy, rzemieślników i polityków.
 Znajdziesz tu sklepy, firmy, działki do kupienia
 i aktywną społeczność, która razem buduje coś wyjątkowego.
 
-🏛️ **Prezydent dzielnicy:** @wydereczka<3
-🪑 **Przedstawiciel:** *(wybory wkrótce)*
+🏛️ **Reprezentant dzielnicy:** @wydereczka<3
+🪑 **Przedstawiciel:** *(wybierany przez mieszkańców)*
 🌐 **Serwer Minecraft:** hodowlarp.pl
 🌲 **Discord dzielnicy:** discord.gg/6fmHEnRgTW
 🔗 **Główny Discord HodowlaRP:** discord.gg/AcQf5sy3Ek
 ```
 
-## #witaj-w-dzielnicy — Wiadomość 2: Zasady
+## #przewodnik — Wiadomość 2: Zasady
 
 ```
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -40,11 +40,11 @@ Zakaz obrażania, prowokowania i dyskryminacji.
 Wniosek składasz na kanale #projekty-budowlane.
 
 §3 — Handel
-🛒 Ogłoszenia handlowe wyłącznie na kanale #ogłoszenia-handlowe.
+🛒 Ogłoszenia handlowe wyłącznie na kanale #handel.
 Zakaz spamu i wielokrotnego podbijania tych samych ogłoszeń.
 
 §4 — Działki
-🏠 Zakup działki odbywa się przez zgłoszenie do władz.
+🏠 Zakup działki odbywa się przez zgłoszenie do władz (#zgłoszenia).
 Zajmowanie cudzych lub wolnych działek bez zgody jest zabronione.
 
 §5 — Polityka
@@ -64,46 +64,39 @@ usunięciem z serwera lub eksmisją z dzielnicy.
 > Nieznajomość zasad nie zwalnia z ich przestrzegania.
 ```
 
-## #witaj-w-dzielnicy — Wiadomość 3: Mapa kanałów
+## #przewodnik — Wiadomość 3: Mapa kanałów
 
 ```
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 🗺️  CO GDZIE ZNAJDZIESZ
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-📋 INFORMACJE
-📌 #witaj-w-dzielnicy — jesteś tutaj!
-📣 #ogłoszenia — komunikaty od władz
-📅 #wydarzenia — targi, wybory, zebrania
-🔗 #linki-i-zasoby — mapa, sklep, strona MC
+🌲 WITAJ W SOSNACH
+📌 #przewodnik — jesteś tutaj!
+📣 #ogłoszenia — komunikaty od władz + wydarzenia
 
-💬 OGÓLNE
+🌳 ŻYCIE DZIELNICY
 💬 #ogólny — codzienne rozmowy
-📸 #screenshoty — pochwal się swoją budową!
-🎮 #off-topic — wszystko inne
+📸 #screeny — pochwal się swoją budową!
+🎮 #luźne-rozmowy — memy, off-topic, pomysły
 
-🛒 HANDEL
-🛒 #ogłoszenia-handlowe — kup / sprzedaj
-🏪 #sklepy-w-dzielnicy — firmy i usługi
+🏠 MIESZKAŃCY I DZIAŁKI
+🪪 #lista-mieszkańców — przedstaw się!
+🗺️ #nieruchomości — wolne działki + rejestr właścicieli
+🗺️ #mapa — interaktywna mapa działek
+🏗️ #projekty-budowlane — złóż wniosek o budowę
+❓ #pytania-i-pomoc — coś nie wiesz? zapytaj!
+
+🏪 TARGOWISKO
+🛒 #handel — kup / sprzedaj / firmy
 💼 #giełda-pracy — szukaj / oferuj pracę
 
-🏛️ POLITYKA
-🏛️ #rada-dzielnicy — decyzje władz
-📜 #projekty-ustaw — zaproponuj nowe prawo
-🗳️ #głosowania — wybory i referenda
-📬 #zgłoszenia-do-władz — napisz do prezydenta
-
-🏗️ BUDOWNICTWO
-🗺️ #wolne-działki — sprawdź co dostępne
-🔨 #projekty-budowlane — złóż wniosek
-🏠 #rejestr-nieruchomości — kto mieszka gdzie
-
-👥 MIESZKAŃCY
-👤 #lista-mieszkańców — przedstaw się!
-❓ #pytania-i-pomoc — coś nie wiesz? zapytaj!
+🏛️ RATUSZ
+🗳️ #głosowania — projekty ustaw i głosowania
+🎫 #zgłoszenia — napisz do władz (ticket)
 ```
 
-## #witaj-w-dzielnicy — Wiadomość 4: Odbierz rolę (reaction role)
+## #przewodnik — Wiadomość 4: Odbierz rolę (reaction role)
 
 ```
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -111,7 +104,7 @@ usunięciem z serwera lub eksmisją z dzielnicy.
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 Aby uzyskać dostęp do wszystkich kanałów dzielnicy,
-musisz odebrać rolę Mieszkańca.
+odbierz rolę Mieszkańca.
 
 Jak to zrobić?
 
@@ -122,24 +115,24 @@ Jak to zrobić?
 > ✅ Po odebraniu roli odblokujesz dostęp do wszystkich kanałów.
 > 📝 Następnie przedstaw się na kanale #lista-mieszkańców!
 
-Masz działkę w Dolnych Sosnach lub chcesz ją kupić?
-Napisz do nas na #zgłoszenia-do-władz — chętnie pomożemy! 🏠
+Masz działkę w Sosnach Dolnych lub chcesz ją kupić?
+Napisz do nas na #zgłoszenia — chętnie pomożemy! 🏠
 ```
 
-> ⚠️ Po wklejeniu tej wiadomości podlinkuj ją w MEE6 → Reaction Roles (zobacz [Konfiguracja MEE6](04-konfiguracja-mee6.md#reaction-roles)).
+> ⚠️ Po wklejeniu tej wiadomości podepnij ją w **Carl-bocie → Reaction Roles** (emoji 🌲 → rola Mieszkaniec, tryb *Add and Remove*). Zob. [Boty i moderacja](04-konfiguracja-mee6.md#reaction-roles).
 
-## Welcome DM
+## Powitanie Carl-bota (greeting)
 
-Wiadomość prywatna wysyłana automatycznie przez MEE6 po dołączeniu:
+Wiadomość powitalna wysyłana automatycznie przez Carl-bota na `#przewodnik` po dołączeniu:
 
 ```
-Cześć {member.mention}! 🌲
+Cześć {user}! 🌲
 
-Witaj w Sosny Dolne — dzielnicy na serwerze HodowlaRP.pl!
+Witaj w Sosnach Dolnych — dzielnicy na serwerze HodowlaRP.pl!
 
 Żeby uzyskać dostęp do wszystkich kanałów:
-1️⃣ Wejdź na kanał #witaj-w-dzielnicy
-2️⃣ Kliknij reakcję 🌲 pod ostatnią wiadomością
+1️⃣ Przeczytaj zasady w #przewodnik
+2️⃣ Kliknij reakcję 🌲 pod wiadomością o roli
 3️⃣ Przedstaw się na #lista-mieszkańców
 
 Pytania? Napisz na #pytania-i-pomoc 🏠
@@ -148,7 +141,7 @@ Pytania? Napisz na #pytania-i-pomoc 🏠
 
 ## Ogłoszenie inauguracyjne
 
-> 🚧 **Do napisania** — pierwszy oficjalny komunikat od Prezydenta @wydereczka<3 na kanale `#ogłoszenia`, ogłaszający otwarcie dzielnicy.
+> 🚧 **Do napisania** — pierwszy oficjalny komunikat od Reprezentanta @wydereczka<3 na kanale `#ogłoszenia`, ogłaszający otwarcie dzielnicy.
 
 ---
 **Następny krok:** [🌲 Rejestry Notion →](06-notion-rejestry.md)
